@@ -13,18 +13,20 @@ extension NSToolbarItem {
         self.init(itemIdentifier: item.identifier)
         
         label = item.id
-        title = item.id
-        toolTip = item.id
-        paletteLabel = item.id
+        title = item.title
+        toolTip = item.title
+        paletteLabel = item.title
         image = item.image
         isNavigational = item.isNavigational
-        isBordered = false
+        isBordered = true
     }
     
     public enum Item: String,
                       Identifiable {
         
-        case chevronBackward = "Back"
+        case chevronBackward
+        
+        case editorSettings
         
         public var id: String { rawValue }
         
@@ -35,6 +37,8 @@ extension NSToolbarItem {
             switch self {
                 
             case .chevronBackward: .chevronBackward
+            
+            case .editorSettings: .editorSettings
             }
         }
         
@@ -43,7 +47,14 @@ extension NSToolbarItem {
             switch self {
                 
             case .chevronBackward: .init(icon: .chevronBackward)
+                
+            case .editorSettings: .init(icon: .slider)
             }
+        }
+        
+        internal var title: String {
+            
+            ""
         }
     }
 }
@@ -51,4 +62,5 @@ extension NSToolbarItem {
 extension NSToolbarItem.Identifier {
     
     public static let chevronBackward = NSToolbarItem.Identifier("chevronBackward")
+    public static let editorSettings = NSToolbarItem.Identifier("editorSettings")
 }

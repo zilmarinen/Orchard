@@ -74,18 +74,27 @@ public class WorldContainer: NSSplitViewController,
     required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 }
 
-extension WorldContainer: @preconcurrency ToolbarDelegate {
+extension WorldContainer: @MainActor ToolbarDelegate {
     
     public func toolbar(_ toolbar: Toolbar,
-                        didTap toolbarItem: NSToolbarItem.Item) {
+                        itemFor item: NSToolbarItem.Item) -> NSToolbarItem? {
         
-        print("Toolbar item [\(toolbarItem.identifier)]")
+        switch item {
+            
+        case .editorSettings:
+            
+            editorContainer.settingsToolbarItem
+            
+        default: fatalError("Invalid toolbar item \(item)")
+        }
     }
     
-    public func toolbarDefaultItemIdentifiers(_ toolbar: Toolbar) -> [NSToolbarItem.Identifier] {
+    public func toolbar(defaultItemIdentifiers toolbar: Toolbar) -> [NSToolbarItem.Identifier] {
         
         [.toggleSidebar,
          .sidebarTrackingSeparator,
+         .flexibleSpace,
+         .editorSettings,
          .inspectorTrackingSeparator,
          .flexibleSpace,
          .toggleInspector]

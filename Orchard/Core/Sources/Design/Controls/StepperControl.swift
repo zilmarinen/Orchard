@@ -70,6 +70,12 @@ public class StepperControl: NSView {
         }
     }
     
+    public var increment: Int {
+        
+        get { Int(stepper.increment) }
+        set { stepper.increment = Double(newValue) }
+    }
+    
     public var maximumValue: Int {
         
         get { Int(stepper.maxValue) }
