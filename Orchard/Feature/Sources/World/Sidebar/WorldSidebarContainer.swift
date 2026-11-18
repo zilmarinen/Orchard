@@ -92,17 +92,9 @@ internal class WorldSidebarContainer: ContainerViewController {
             
         case .region(let triangle):
             
-            break
-            //guard let intermediate = viewModel.region(intermediate: triangle) else { return }
+            guard let intermediate = viewModel.region(intermediate: triangle) else { return }
             
-            //outlineViewController.select(item: intermediate)
-            
-        case .zone(let triangle):
-            
-            break
-            //guard let intermediate = viewModel.zone(intermediate: triangle) else { return }
-            
-            //outlineViewController.select(item: intermediate)
+            outlineViewController.select(item: intermediate)
             
         default: break
         }
@@ -188,11 +180,6 @@ extension WorldSidebarContainer: @preconcurrency OutlineViewControllerDelegate {
             
             delegate?.worldSidebarContainer(self,
                                             didSelect: .region(triangle: item.triangle))
-            
-        case let item as ZoneIntermediate:
-            
-            delegate?.worldSidebarContainer(self,
-                                            didSelect: .zone(triangle: item.triangle))
             
         default:
             

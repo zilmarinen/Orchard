@@ -13,11 +13,15 @@ extension NSMenuItem {
         
         case toggleGrid
         
+        case zoomLevel
+        
         public var id: String {
             
             switch self {
                 
             case .toggleGrid: "Show Grid"
+                
+            case .zoomLevel: "Zoom Level"
             }
         }
     }

@@ -39,7 +39,7 @@ internal class WorldEditorContainer: ContainerViewController,
                                                    target: self,
                                                    action: #selector(menuItem(_:)))
     
-    private lazy var zoomMenuItem = with(NSMenuItem(type: .toggleGrid,
+    private lazy var zoomMenuItem = with(NSMenuItem(type: .zoomLevel,
                                                     target: self,
                                                     action: #selector(menuItem(_:)))) {
         
@@ -55,7 +55,7 @@ internal class WorldEditorContainer: ContainerViewController,
         
             guard let self else { return }
             
-            self.editorController.update(lattice: Double(value))
+            self.editorController.update(zoomLevel: .x8)
         }
     }
     

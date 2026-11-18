@@ -28,6 +28,7 @@ extension NSImage {
         case rhombus
         case tree
         case triangle
+        case triangleFill = "triangle.fill"
         case waves = "water.waves"
     }
     

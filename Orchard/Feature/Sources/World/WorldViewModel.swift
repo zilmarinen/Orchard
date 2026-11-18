@@ -47,16 +47,11 @@ extension WorldViewModel {
     internal func reload() {
         
         let regions = OutlineViewNode(displayName: "Regions",
-                                      image: NSImage(icon: .hexagon),
+                                      image: NSImage(icon: .triangleFill),
                                       children: Array(document.regionIntermediates.values))
         
-        let zones = OutlineViewNode(displayName: "Zones",
-                                    image: NSImage(icon: .rhombus),
-                                    children: Array(document.zoneIntermediates.values))
-        
         contents = [OutlineViewNode(displayName: "World",
-                                    children: [regions,
-                                               zones],
+                                    children: [regions],
                                     isGroup: true)]
     }
 }

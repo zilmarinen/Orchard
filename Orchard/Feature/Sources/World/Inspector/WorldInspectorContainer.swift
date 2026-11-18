@@ -4,6 +4,7 @@
 //  Created by Zack Brown on 12/07/2025.
 //
 
+import AppKit
 import Base
 import Container
 import Design
@@ -53,7 +54,7 @@ internal class WorldInspectorContainer: ContainerViewController {
             
         case .region:
             
-            set(content: emptyViewController)
+            set(content: NSViewController())
             
         case .zone:
             

@@ -62,12 +62,14 @@ extension WindowController {
         set(content: SplashContainer(delegate: self))
     }
     
-    private func showWorld(focus: Triangle? = nil) {
+    private func showWorld() {
         
         guard !presentingWorld,
               let document = self.document as? Document else { return }
         
-        set(content: WorldContainer(triangle: focus ?? .zero,
+        let triangle = document.regionIntermediates.first?.value.triangle ?? .zero
+        
+        set(content: WorldContainer(triangle: triangle,
                                     document: document,
                                     delegate: self))
     }

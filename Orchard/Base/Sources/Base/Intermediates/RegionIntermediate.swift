@@ -22,8 +22,18 @@ public class RegionIntermediate: NSObject,
         self.identifier = identifier ?? triangle.id
     }
     
-    public var displayName: String { identifier }
-    public var image: NSImage? { NSImage(icon: .triangle) }
+    public var displayName: String {
+        
+        identifier
+    }
     
-    public var children: [any TreeNode]? { nil }
+    public var image: NSImage? {
+        
+        .init(icon: .triangle)
+    }
+    
+    public var children: [any TreeNode]? {
+        
+        nil
+    }
 }
