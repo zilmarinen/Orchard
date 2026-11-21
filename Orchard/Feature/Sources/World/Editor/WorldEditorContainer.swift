@@ -23,8 +23,10 @@ internal class WorldEditorContainer: ContainerViewController,
     
     internal lazy var settingsToolbarItem = with(NSMenuToolbarItem(item: .editorSettings)) {
         
-        $0.showsIndicator = false
+        $0.showsIndicator = true
         $0.menu = settingsMenu
+        $0.target = self
+        $0.action = #selector(menuItem(_:))
     }
     
     private lazy var settingsMenu = with(NSMenu(type: .editorSettings)) {
@@ -32,31 +34,34 @@ internal class WorldEditorContainer: ContainerViewController,
         $0.delegate = self
         $0.addItem(showGridMenuItem)
         $0.addItem(.separator())
-        $0.addItem(zoomMenuItem)
+        $0.addItem(zoomLevel1MenuItem)
+        $0.addItem(zoomLevel2MenuItem)
+        $0.addItem(zoomLevel4MenuItem)
     }
     
     private lazy var showGridMenuItem = NSMenuItem(type: .toggleGrid,
                                                    target: self,
                                                    action: #selector(menuItem(_:)))
     
-    private lazy var zoomMenuItem = with(NSMenuItem(type: .zoomLevel,
-                                                    target: self,
-                                                    action: #selector(menuItem(_:)))) {
+    private lazy var zoomLevel1MenuItem = with(NSMenuItem(type: .zoomLevel,
+                                                          target: self,
+                                                          action: #selector(menuItem(_:)))) {
         
-        $0.view = zoomStepper
+        $0.title = "1x"
     }
     
-    private lazy var zoomStepper = with(StepperControl(title: "Zoom",
-                                                       value: 0)) {
+    private lazy var zoomLevel2MenuItem = with(NSMenuItem(type: .zoomLevel,
+                                                          target: self,
+                                                          action: #selector(menuItem(_:)))) {
         
-        $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.increment = 10
-        $0.valueDidChange = { [weak self] value in
+        $0.title = "2x"
+    }
+    
+    private lazy var zoomLevel4MenuItem = with(NSMenuItem(type: .zoomLevel,
+                                                          target: self,
+                                                          action: #selector(menuItem(_:)))) {
         
-            guard let self else { return }
-            
-            self.editorController.update(zoomLevel: .x8)
-        }
+        $0.title = "4x"
     }
     
     private lazy var editorController = EditorViewController(dataSource: self,
@@ -106,9 +111,25 @@ private extension WorldEditorContainer {
         
         switch sender {
             
+        case settingsToolbarItem:
+            
+            editorController.update(showGrid: !editorController.showGrid)
+            
         case showGridMenuItem:
             
             editorController.update(showGrid: !editorController.showGrid)
+            
+        case zoomLevel1MenuItem:
+            
+            editorController.update(zoomLevel: .x1)
+            
+        case zoomLevel2MenuItem:
+            
+            editorController.update(zoomLevel: .x2)
+            
+        case zoomLevel4MenuItem:
+            
+            editorController.update(zoomLevel: .x4)
             
         default: fatalError("Invalid sender for menu item")
         }
@@ -127,6 +148,18 @@ internal extension WorldEditorContainer {
         case showGridMenuItem:
             
             showGridMenuItem.state = editorController.showGrid ? .on : .off
+            
+        case zoomLevel1MenuItem:
+            
+            zoomLevel1MenuItem.state = editorController.zoomLevel == .x1 ? .on : .off
+            
+        case zoomLevel2MenuItem:
+            
+            zoomLevel2MenuItem.state = editorController.zoomLevel == .x2 ? .on : .off
+            
+        case zoomLevel4MenuItem:
+            
+            zoomLevel4MenuItem.state = editorController.zoomLevel == .x4 ? .on : .off
             
         default: break
         }
