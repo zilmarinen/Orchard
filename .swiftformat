@@ -29,6 +29,7 @@
 --guard-else same-line
 --import-grouping alpha
 --header ignore
+--test-case-name-format preserve
 
 # Blank lines are a deliberate part of this style; keep them as written.
 --scope-blank-lines preserve
