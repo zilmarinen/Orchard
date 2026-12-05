@@ -18,7 +18,7 @@ internal protocol WorldEditorContainerDelegate: AnyObject {
                               didSelect selection: Document.Selection)
 }
 
-internal class WorldEditorContainer: ContainerViewController,
+internal class WorldEditorContainer: NSViewController,
                                      NSMenuDelegate {
     
     internal lazy var settingsToolbarItem = with(NSMenuToolbarItem(item: .editorSettings)) {
@@ -47,25 +47,34 @@ internal class WorldEditorContainer: ContainerViewController,
                                                           target: self,
                                                           action: #selector(menuItem(_:)))) {
         
-        $0.title = "1x"
+        $0.title = "x1"
+        $0.keyEquivalent = "1"
+        $0.keyEquivalentModifierMask = .numericPad
     }
     
     private lazy var zoomLevel2MenuItem = with(NSMenuItem(type: .zoomLevel,
                                                           target: self,
                                                           action: #selector(menuItem(_:)))) {
         
-        $0.title = "2x"
+        $0.title = "x2"
+        $0.keyEquivalent = "2"
+        $0.keyEquivalentModifierMask = .numericPad
     }
     
     private lazy var zoomLevel4MenuItem = with(NSMenuItem(type: .zoomLevel,
                                                           target: self,
                                                           action: #selector(menuItem(_:)))) {
         
-        $0.title = "4x"
+        $0.title = "x4"
+        $0.keyEquivalent = "3"
+        $0.keyEquivalentModifierMask = .numericPad
     }
     
-    private lazy var editorController = EditorViewController(dataSource: self,
-                                                             delegate: self)
+    private lazy var editorView = with(EditorView(.x2,
+                                                  dataSource: self)) {
+        
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
     
     private let viewModel: WorldViewModel
     private weak var delegate: WorldEditorContainerDelegate?
@@ -76,9 +85,8 @@ internal class WorldEditorContainer: ContainerViewController,
         self.viewModel = viewModel
         self.delegate = delegate
         
-        super.init()
-        
-        set(content: editorController)
+        super.init(nibName: nil,
+                   bundle: nil)
     }
     
     @available(*, unavailable)
@@ -87,6 +95,16 @@ internal class WorldEditorContainer: ContainerViewController,
     internal override func viewDidLoad() {
         
         super.viewDidLoad()
+        
+        view.addSubview(editorView)
+        
+        NSLayoutConstraint.activate([
+                    
+            editorView.topAnchor.constraint(equalTo: view.topAnchor),
+            editorView.leftAnchor.constraint(equalTo: view.leftAnchor),
+            editorView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            editorView.rightAnchor.constraint(equalTo: view.rightAnchor)
+        ])
         
         reload()
     }
@@ -111,25 +129,22 @@ private extension WorldEditorContainer {
         
         switch sender {
             
-        case settingsToolbarItem:
+        case settingsToolbarItem,
+             showGridMenuItem:
             
-            editorController.update(showGrid: !editorController.showGrid)
-            
-        case showGridMenuItem:
-            
-            editorController.update(showGrid: !editorController.showGrid)
+            editorView.drawGrid = !editorView.drawGrid
             
         case zoomLevel1MenuItem:
             
-            editorController.update(zoomLevel: .x1)
+            editorView.lattice = .x1
             
         case zoomLevel2MenuItem:
             
-            editorController.update(zoomLevel: .x2)
+            editorView.lattice = .x2
             
         case zoomLevel4MenuItem:
             
-            editorController.update(zoomLevel: .x4)
+            editorView.lattice = .x4
             
         default: fatalError("Invalid sender for menu item")
         }
@@ -147,19 +162,19 @@ internal extension WorldEditorContainer {
             
         case showGridMenuItem:
             
-            showGridMenuItem.state = editorController.showGrid ? .on : .off
+            showGridMenuItem.state = editorView.drawGrid ? .on : .off
             
         case zoomLevel1MenuItem:
             
-            zoomLevel1MenuItem.state = editorController.zoomLevel == .x1 ? .on : .off
+            zoomLevel1MenuItem.state = editorView.lattice == .x1 ? .on : .off
             
         case zoomLevel2MenuItem:
             
-            zoomLevel2MenuItem.state = editorController.zoomLevel == .x2 ? .on : .off
+            zoomLevel2MenuItem.state = editorView.lattice == .x2 ? .on : .off
             
         case zoomLevel4MenuItem:
             
-            zoomLevel4MenuItem.state = editorController.zoomLevel == .x4 ? .on : .off
+            zoomLevel4MenuItem.state = editorView.lattice == .x4 ? .on : .off
             
         default: break
         }
@@ -173,6 +188,7 @@ internal extension WorldEditorContainer {
     }
 }
 
-extension WorldEditorContainer: EditorViewDataSource {}
-
-extension WorldEditorContainer: EditorViewDelegate {}
+extension WorldEditorContainer: EditorViewDataSource {
+    
+    
+}

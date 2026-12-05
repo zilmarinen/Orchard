@@ -9,7 +9,7 @@
 
 # Wrapping: once a list wraps, every element goes on its own line, aligned
 # under the first element (e.g. parameters aligned after the opening paren).
---max-width 100
+--max-width 140
 --wrap-arguments after-first
 --wrap-parameters after-first
 --wrap-collections after-first
@@ -41,4 +41,6 @@
 # wrapIfStatementBodies:        allows `if x { return false }` on one line
 # docComments:                  `// Corners` style grouping comments are intentional
 # redundantInternal:            explicit `internal` access control is kept
---disable blankLinesAtStartOfScope,wrapMultilineStatementBraces,wrapPropertyBodies,wrapIfStatementBodies,docComments,redundantInternal
+# opaqueGenericParameters		do not replace named generic parameters
+# preferKeyPath 				preserve closure-based formatting
+--disable blankLinesAtStartOfScope,wrapMultilineStatementBraces,wrapPropertyBodies,wrapIfStatementBodies,docComments,redundantInternal,opaqueGenericParameters,preferKeyPath

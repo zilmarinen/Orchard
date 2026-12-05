@@ -93,9 +93,19 @@ extension WorldViewModel {
     
     // MARK: Regions
     
+    public func region(for triangle: Triangle) throws -> Region? {
+     
+        try document.region(for: triangle)
+    }
+    
     internal func delete(region triangle: Triangle) throws {
         
         try document.delete(region: triangle)
+    }
+    
+    public func save(region: Region) throws {
+     
+        try document.save(region: region)
     }
     
     // MARK: Zones
