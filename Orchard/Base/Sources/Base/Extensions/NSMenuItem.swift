@@ -11,17 +11,21 @@ extension NSMenuItem {
     
     public enum ItemType: Identifiable {
         
-        case toggleGrid
+        case deleteRegion
+        case deleteZone
         
-        case zoomLevel
+        case focusRegion
+        case focusZone
         
         public var id: String {
             
             switch self {
                 
-            case .toggleGrid: "Show Grid"
+            case .deleteRegion: "Delete Region"
+            case .deleteZone: "Delete Zone"
                 
-            case .zoomLevel: "Zoom Level"
+            case .focusRegion: "Focus Region"
+            case .focusZone: "Focus Zone"
             }
         }
     }

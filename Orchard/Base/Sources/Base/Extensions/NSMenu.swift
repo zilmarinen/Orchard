@@ -11,13 +11,15 @@ extension NSMenu {
     
     public enum MenuType: Identifiable {
         
-        case editorSettings
+        case editRegion
+        case editZone
         
         public var id: String {
             
             switch self {
                 
-            case .editorSettings: "Editor Settings"
+            case .editRegion: "Region"
+            case .editZone: "Zone"
             }
         }
     }

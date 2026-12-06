@@ -34,11 +34,6 @@ public class Toolbar: NSToolbar,
         $0.action = #selector(toolbarItem(_:))
     }
     
-    private lazy var editorSettings = with(NSMenuToolbarItem(item: .editorSettings)) {
-        
-        $0.showsIndicator = false
-    }
-    
     private weak var eventHandler: ToolbarDelegate?
     
     public init(eventHandler: ToolbarDelegate) {

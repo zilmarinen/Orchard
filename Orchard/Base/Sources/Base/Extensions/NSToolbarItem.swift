@@ -26,8 +26,6 @@ extension NSToolbarItem {
         
         case chevronBackward
         
-        case editorSettings
-        
         public var id: String { rawValue }
         
         public var isNavigational: Bool { self == .chevronBackward }
@@ -37,8 +35,6 @@ extension NSToolbarItem {
             switch self {
                 
             case .chevronBackward: .chevronBackward
-            
-            case .editorSettings: .editorSettings
             }
         }
         
@@ -47,8 +43,6 @@ extension NSToolbarItem {
             switch self {
                 
             case .chevronBackward: .init(icon: .chevronBackward)
-                
-            case .editorSettings: .init(icon: .slider)
             }
         }
         
@@ -62,5 +56,4 @@ extension NSToolbarItem {
 extension NSToolbarItem.Identifier {
     
     public static let chevronBackward = NSToolbarItem.Identifier("chevronBackward")
-    public static let editorSettings = NSToolbarItem.Identifier("editorSettings")
 }

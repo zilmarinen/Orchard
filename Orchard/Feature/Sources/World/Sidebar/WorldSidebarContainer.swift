@@ -19,9 +19,6 @@ internal protocol WorldSidebarContainerDelegate: AnyObject {
                                didRequestDeletionFor selection: Document.Selection)
     
     func worldSidebarContainer(_ container: WorldSidebarContainer,
-                               didRequestEditingFor selection: Document.Selection)
-    
-    func worldSidebarContainer(_ container: WorldSidebarContainer,
                                didSelect selection: Document.Selection)
 }
 
@@ -29,33 +26,33 @@ internal class WorldSidebarContainer: ContainerViewController {
     
     // MARK: Menu Actions
     
-    private lazy var deleteRegionAction = NSMenuItem(title: "Delete Region",
-                                                     action: #selector(menuItem(_:)),
-                                                     keyEquivalent: "")
+    private lazy var deleteRegionAction = NSMenuItem(type: .deleteRegion,
+                                                     target: self,
+                                                     action: #selector(menuItem(_:)))
     
-    private lazy var deleteZoneAction = NSMenuItem(title: "Delete Zone",
-                                                   action: #selector(menuItem(_:)),
-                                                   keyEquivalent: "")
+    private lazy var deleteZoneAction = NSMenuItem(type: .deleteZone,
+                                                   target: self,
+                                                   action: #selector(menuItem(_:)))
     
-    private lazy var editRegionAction = NSMenuItem(title: "Edit Region",
-                                                   action: #selector(menuItem(_:)),
-                                                   keyEquivalent: "")
+    private lazy var focusRegionAction = NSMenuItem(type: .focusRegion,
+                                                    target: self,
+                                                    action: #selector(menuItem(_:)))
     
-    private lazy var editZoneAction = NSMenuItem(title: "Edit Zone",
-                                                 action: #selector(menuItem(_:)),
-                                                 keyEquivalent: "")
+    private lazy var focusZoneAction = NSMenuItem(type: .focusZone,
+                                                  target: self,
+                                                  action: #selector(menuItem(_:)),)
     
     // MARK: Menus
     
-    private lazy var regionMenu = with(NSMenu(title: "Region")) {
+    private lazy var regionMenu = with(NSMenu(type: .editRegion)) {
         
-        $0.addItem(editRegionAction)
+        $0.addItem(focusRegionAction)
         $0.addItem(deleteRegionAction)
     }
     
-    private lazy var zoneMenu = with(NSMenu(title: "Zone")) {
+    private lazy var zoneMenu = with(NSMenu(type: .editZone)) {
         
-        $0.addItem(editZoneAction)
+        $0.addItem(focusZoneAction)
         $0.addItem(deleteZoneAction)
     }
     
@@ -109,14 +106,14 @@ extension WorldSidebarContainer {
         switch sender {
             
         case deleteRegionAction,
-             editRegionAction:
+             focusRegionAction:
             
             guard let item = sender.representedObject as? RegionIntermediate else { return }
             
             guard sender == deleteRegionAction else {
                 
                 delegate?.worldSidebarContainer(self,
-                                                didRequestEditingFor: .region(triangle: item.triangle))
+                                                didSelect: .region(triangle: item.triangle))
                 
                 return
             }
@@ -125,14 +122,14 @@ extension WorldSidebarContainer {
                                             didRequestDeletionFor: .region(triangle: item.triangle))
             
         case deleteZoneAction,
-             editZoneAction:
+             focusZoneAction:
             
             guard let item = sender.representedObject as? ZoneIntermediate else { return }
             
             guard sender == deleteZoneAction else {
                 
                 delegate?.worldSidebarContainer(self,
-                                                didRequestEditingFor: .zone(triangle: item.triangle))
+                                                didSelect: .zone(triangle: item.triangle))
                 
                 return
             }
@@ -198,7 +195,7 @@ extension WorldSidebarContainer: @preconcurrency OutlineViewControllerDelegate {
             regionMenu.title = item.displayName
             
             deleteRegionAction.representedObject = item
-            editRegionAction.representedObject = item
+            focusRegionAction.representedObject = item
             
             return regionMenu
             
@@ -207,7 +204,7 @@ extension WorldSidebarContainer: @preconcurrency OutlineViewControllerDelegate {
             zoneMenu.title = item.displayName
             
             deleteZoneAction.representedObject = item
-            editZoneAction.representedObject = item
+            focusZoneAction.representedObject = item
             
             return zoneMenu
             

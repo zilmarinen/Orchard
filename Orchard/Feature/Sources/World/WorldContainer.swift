@@ -81,10 +81,6 @@ extension WorldContainer: @MainActor ToolbarDelegate {
         
         switch item {
             
-        case .editorSettings:
-            
-            editorContainer.settingsToolbarItem
-            
         default: fatalError("Invalid toolbar item \(item)")
         }
     }
@@ -94,7 +90,6 @@ extension WorldContainer: @MainActor ToolbarDelegate {
         [.toggleSidebar,
          .sidebarTrackingSeparator,
          .flexibleSpace,
-         .editorSettings,
          .inspectorTrackingSeparator,
          .flexibleSpace,
          .toggleInspector]
