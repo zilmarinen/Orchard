@@ -6,9 +6,9 @@
 
 import AppKit
 
-extension NSImage {
+public extension NSImage {
     
-    public enum Icon: String {
+    enum Icon: String {
         
         case bridge = "distribute.horizontal"
         case building
@@ -32,7 +32,7 @@ extension NSImage {
         case waves = "water.waves"
     }
     
-    public convenience init?(icon: Icon) {
+    convenience init?(icon: Icon) {
         
         self.init(systemSymbolName: icon.rawValue,
                   accessibilityDescription: icon.rawValue)

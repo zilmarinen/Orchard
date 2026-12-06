@@ -20,13 +20,13 @@ public protocol ToolbarDelegate: AnyObject {
 
 public extension ToolbarDelegate {
     
-    func toolbar(_ toolbar: Toolbar,
-                 didTap item: NSToolbarItem.Item) {}
+    func toolbar(_: Toolbar,
+                 didTap _: NSToolbarItem.Item) {}
 }
 
 @MainActor
 public class Toolbar: NSToolbar,
-                      NSToolbarDelegate {
+    NSToolbarDelegate {
     
     private lazy var back = with(NSToolbarItem(item: .chevronBackward)) {
         
@@ -51,7 +51,7 @@ public class Toolbar: NSToolbar,
 }
 
 extension Toolbar {
- 
+    
     @objc
     private func toolbarItem(_ sender: NSToolbarItem) {
         
@@ -64,11 +64,11 @@ extension Toolbar {
     }
 }
 
-extension Toolbar {
+public extension Toolbar {
     
-    public func toolbar(_ toolbar: NSToolbar,
-                        itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier,
-                        willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+    func toolbar(_: NSToolbar,
+                 itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier,
+                 willBeInsertedIntoToolbar _: Bool) -> NSToolbarItem? {
         
         guard let item = NSToolbarItem.Item(rawValue: itemIdentifier.rawValue) else { return nil }
         
@@ -76,17 +76,17 @@ extension Toolbar {
                                      itemFor: item)
     }
     
-    public func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+    func toolbarDefaultItemIdentifiers(_: NSToolbar) -> [NSToolbarItem.Identifier] {
         
         eventHandler?.toolbar(defaultItemIdentifiers: self) ?? []
     }
     
-    public func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         
         toolbarDefaultItemIdentifiers(toolbar)
     }
     
-    public func toolbarSelectableItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+    func toolbarSelectableItemIdentifiers(_: NSToolbar) -> [NSToolbarItem.Identifier] {
         
         []
     }

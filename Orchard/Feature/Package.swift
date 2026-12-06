@@ -3,30 +3,22 @@
 
 import PackageDescription
 
-let package = Package(
-    name: "Feature",
-    platforms: [.macOS(.v26)],
-    products: [
-        .library(name: "Splash",
-                 targets: ["Splash"]),
-        .library(name: "World",
-                 targets: ["World"]),
-    ],
-    dependencies: [
-        .package(path: "../Core"),
-        .package(path: "../../../Harvest")
-    ],
-    targets: [
-        .target(name: "Splash",
-                dependencies: [.product(name: "Container",
-                                        package: "Core")]),
-        .target(name: "World",
-                dependencies: [.product(name: "Container",
-                                        package: "Core"),
-                               .product(name: "Design",
-                                        package: "Core"),
-                               .product(name: "Silhouette",
-                                        package: "Core"),
-                               "Harvest"]),
-    ]
-)
+let package = Package(name: "Feature",
+                      platforms: [.macOS(.v26)],
+                      products: [.library(name: "Splash",
+                                          targets: ["Splash"]),
+                                 .library(name: "World",
+                                          targets: ["World"])],
+                      dependencies: [.package(path: "../Core"),
+                                     .package(path: "../../../Harvest")],
+                      targets: [.target(name: "Splash",
+                                        dependencies: [.product(name: "Container",
+                                                                package: "Core")]),
+                                .target(name: "World",
+                                        dependencies: [.product(name: "Container",
+                                                                package: "Core"),
+                                                       .product(name: "Design",
+                                                                package: "Core"),
+                                                       .product(name: "Silhouette",
+                                                                package: "Core"),
+                                                       "Harvest"])])

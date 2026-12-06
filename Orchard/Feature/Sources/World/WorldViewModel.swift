@@ -9,12 +9,12 @@ import AppKit
 import Base
 import Deltille
 import Harvest
-import SpriteKit
 import Silhouette
+import SpriteKit
 
 @MainActor
 internal class WorldViewModel {
-
+    
     private(set) var contents: [any TreeNode] = []
     
     private(set) var selection: Document.Selection = .none
@@ -23,28 +23,28 @@ internal class WorldViewModel {
     
     internal init(triangle: Triangle,
                   document: Document) {
-     
+        
         self.document = document
         
         guard let intermediate = document.region(intermediate: triangle) else {
             
             updateDefaultSelection()
-             
+            
             return
         }
         
-        selection = .region(triangle: intermediate.triangle)
+        self.selection = .region(triangle: intermediate.triangle)
     }
 }
 
 extension WorldViewModel {
     
-    internal func load() {
+    func load() {
         
-        //TODO:
+        // TODO:
     }
     
-    internal func reload() {
+    func reload() {
         
         let regions = OutlineViewNode(displayName: "Regions",
                                       image: NSImage(icon: .triangleFill),
@@ -60,15 +60,15 @@ extension WorldViewModel {
     
     // MARK: Selection
     
-    internal func update(selection value: Document.Selection) {
+    func update(selection value: Document.Selection) {
         
         selection = value
     }
     
-    internal func updateDefaultSelection() {
+    func updateDefaultSelection() {
         
         guard let region = document.regionIntermediates.values.first else {
-        
+            
             selection = .none
             
             return
@@ -79,39 +79,39 @@ extension WorldViewModel {
     
     // MARK: Region Intermediate
     
-    public func region(intermediate triangle: Triangle) -> RegionIntermediate? {
+    func region(intermediate triangle: Triangle) -> RegionIntermediate? {
         
         document.region(intermediate: triangle)
     }
     
     // MARK: Zone Intermediate
     
-    public func zone(intermediate triangle: Triangle) -> ZoneIntermediate? {
+    func zone(intermediate triangle: Triangle) -> ZoneIntermediate? {
         
         document.zone(intermediate: triangle)
     }
     
     // MARK: Regions
     
-    public func region(for triangle: Triangle) throws -> Region? {
-     
+    func region(for triangle: Triangle) throws -> Region? {
+        
         try document.region(for: triangle)
     }
     
-    internal func delete(region triangle: Triangle) throws {
+    func delete(region triangle: Triangle) throws {
         
         try document.delete(region: triangle)
     }
     
-    public func save(region: Region) throws {
-     
+    func save(region: Region) throws {
+        
         try document.save(region: region)
     }
     
     // MARK: Zones
     
-    internal func delete(zone triangle: Triangle) throws {
+    func delete(zone _: Triangle) throws {
         
-        //try document.delete(zone: triangle)
+        // try document.delete(zone: triangle)
     }
 }

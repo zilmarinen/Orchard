@@ -4,9 +4,9 @@
 //  Created by Zack Brown on 06/08/2025.
 //
 
-extension Array where Element == any TreeNode {
+public extension [any TreeNode] {
     
-    public func parent(for child: Element) -> Element? {
+    func parent(for child: Element) -> Element? {
         
         for node in self {
             

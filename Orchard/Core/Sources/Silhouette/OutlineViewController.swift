@@ -24,9 +24,7 @@ public protocol OutlineViewControllerDelegate: AnyObject {
                                menuFor item: any TreeNode) -> NSMenu?
 }
 
-public class OutlineViewController: NSViewController,
-                                    NSOutlineViewDataSource,
-                                    NSOutlineViewDelegate {
+public class OutlineViewController: NSViewController, NSOutlineViewDataSource, NSOutlineViewDelegate {
     
     private enum Constant {
         
@@ -72,9 +70,11 @@ public class OutlineViewController: NSViewController,
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
     
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         
         super.viewDidLoad()
         
@@ -95,8 +95,7 @@ extension OutlineViewController {
         if sender.isItemExpanded(item) {
             
             sender.collapseItem(item)
-        }
-        else {
+        } else {
             
             sender.expandItem(item)
         }
@@ -106,7 +105,7 @@ extension OutlineViewController {
         
         outlineView.reloadData()
     }
- 
+    
     public func select(item: any TreeNode) {
         
         expandParent(for: item)
@@ -131,10 +130,10 @@ extension OutlineViewController {
 
 // MARK: NSOutlineViewDataSource
 
-extension OutlineViewController {
+public extension OutlineViewController {
     
-    public func outlineView(_ outlineView: NSOutlineView,
-                            numberOfChildrenOfItem item: Any?) -> Int {
+    func outlineView(_: NSOutlineView,
+                     numberOfChildrenOfItem item: Any?) -> Int {
         
         guard let item = item as? any TreeNode else {
             
@@ -146,9 +145,9 @@ extension OutlineViewController {
         return item.childCount
     }
     
-    public func outlineView(_ outlineView: NSOutlineView,
-                            child index: Int,
-                            ofItem item: Any?) -> Any {
+    func outlineView(_: NSOutlineView,
+                     child index: Int,
+                     ofItem item: Any?) -> Any {
         
         guard let item = item as? any TreeNode else {
             
@@ -160,8 +159,8 @@ extension OutlineViewController {
         return item.child(at: index)
     }
     
-    public func outlineView(_ outlineView: NSOutlineView,
-                            isItemExpandable item: Any) -> Bool {
+    func outlineView(_ outlineView: NSOutlineView,
+                     isItemExpandable item: Any) -> Bool {
         
         self.outlineView(outlineView,
                          numberOfChildrenOfItem: item) > 0
@@ -170,19 +169,19 @@ extension OutlineViewController {
 
 // MARK: NSOutlineViewDelegate
 
-extension OutlineViewController {
+public extension OutlineViewController {
     
-    public func outlineView(_ outlineView: NSOutlineView,
-                            heightOfRowByItem item: Any) -> CGFloat {
+    func outlineView(_: NSOutlineView,
+                     heightOfRowByItem item: Any) -> CGFloat {
         
         guard let item = item as? any TreeNode else { return Constant.rowHeight }
         
         return item.isGroup ? Constant.headerHeight : Constant.rowHeight
     }
     
-    public func outlineView(_ outlineView: NSOutlineView,
-                            viewFor tableColumn: NSTableColumn?,
-                            item: Any) -> NSView? {
+    func outlineView(_: NSOutlineView,
+                     viewFor _: NSTableColumn?,
+                     item: Any) -> NSView? {
         
         guard let item = item as? any TreeNode else { return nil }
         
@@ -194,23 +193,23 @@ extension OutlineViewController {
         return view
     }
     
-    public func outlineView(_ outlineView: NSOutlineView,
-                            isGroupItem item: Any) -> Bool {
+    func outlineView(_: NSOutlineView,
+                     isGroupItem item: Any) -> Bool {
         
         guard let item = item as? any TreeNode else { return false }
         
         return item.isGroup
     }
     
-    public func outlineView(_ outlineView: NSOutlineView,
-                            shouldSelectItem item: Any) -> Bool {
+    func outlineView(_: NSOutlineView,
+                     shouldSelectItem item: Any) -> Bool {
         
         guard let item = item as? any TreeNode else { return false }
         
         return !item.isGroup
     }
     
-    public func outlineViewSelectionDidChange(_ notification: Notification) {
+    func outlineViewSelectionDidChange(_ notification: Notification) {
         
         guard let _ = notification.object as? NSOutlineView,
               let item = outlineView.item(atRow: outlineView.selectedRow) as? any TreeNode else { return }

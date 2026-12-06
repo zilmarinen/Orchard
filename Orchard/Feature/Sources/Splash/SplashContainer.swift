@@ -33,7 +33,7 @@ public class SplashContainer: ContainerViewController {
         title = "Orchard"
     }
     
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         
         super.viewDidLoad()
         
@@ -45,16 +45,16 @@ public class SplashContainer: ContainerViewController {
         imageView.center(in: view)
     }
     
-    public override func viewDidAppear() {
+    override public func viewDidAppear() {
         
         super.viewDidAppear()
         
         Debouncer.perform(context: "Splash",
                           after: .debounceInterval) { [weak self] in
             
-            guard let self else { return}
+            guard let self else { return }
             
-            self.delegate?.splashContainerDidFinish(self)
+            delegate?.splashContainerDidFinish(self)
         }
     }
 }

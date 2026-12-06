@@ -16,8 +16,7 @@ public protocol WorldContainerDelegate: NSWindowController {
                         didRequestEditingFor selection: Document.Selection)
 }
 
-public class WorldContainer: NSSplitViewController,
-                                       @preconcurrency HasToolbar {
+public class WorldContainer: NSSplitViewController, @preconcurrency HasToolbar {
     
     public lazy var toolbar = Toolbar(eventHandler: self)
     
@@ -35,7 +34,7 @@ public class WorldContainer: NSSplitViewController,
     }
     
     private lazy var editorItem = with(NSSplitViewItem(viewController: editorContainer)) {
-    
+        
         $0.canCollapse = false
         $0.canCollapseFromWindowResize = false
     }
@@ -71,12 +70,14 @@ public class WorldContainer: NSSplitViewController,
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 }
 
 extension WorldContainer: @MainActor ToolbarDelegate {
     
-    public func toolbar(_ toolbar: Toolbar,
+    public func toolbar(_: Toolbar,
                         itemFor item: NSToolbarItem.Item) -> NSToolbarItem? {
         
         switch item {
@@ -85,7 +86,7 @@ extension WorldContainer: @MainActor ToolbarDelegate {
         }
     }
     
-    public func toolbar(defaultItemIdentifiers toolbar: Toolbar) -> [NSToolbarItem.Identifier] {
+    public func toolbar(defaultItemIdentifiers _: Toolbar) -> [NSToolbarItem.Identifier] {
         
         [.toggleSidebar,
          .sidebarTrackingSeparator,
@@ -102,8 +103,8 @@ extension WorldContainer {
         
         switch selection {
             
-        case .region(let triangle): presentDeleteRegionAlert(triangle: triangle)
-        case .zone(let triangle): presentDeleteZoneAlert(triangle: triangle)
+        case let .region(triangle): presentDeleteRegionAlert(triangle: triangle)
+        case let .zone(triangle): presentDeleteZoneAlert(triangle: triangle)
         default: fatalError("Invalid selection for deletion \(selection)")
         }
     }
@@ -124,23 +125,22 @@ extension WorldContainer {
             
             do {
                 
-                try self.viewModel.delete(region: triangle)
-            }
-            catch {
+                try viewModel.delete(region: triangle)
+            } catch {
                 
-                self.delegate?.present(error: error)
+                delegate?.present(error: error)
             }
             
-            self.viewModel.updateDefaultSelection()
+            viewModel.updateDefaultSelection()
             
             // When item is deleted;
             // - reload sidebar
             // - reload editor
             // - select appropriate inspector view
             
-            self.sidebarContainer.reload()
-            self.editorContainer.reload()
-            self.inspectorContainer.reload()
+            sidebarContainer.reload()
+            editorContainer.reload()
+            inspectorContainer.reload()
         }
     }
     
@@ -160,43 +160,42 @@ extension WorldContainer {
             
             do {
                 
-                try self.viewModel.delete(zone: triangle)
-            }
-            catch {
+                try viewModel.delete(zone: triangle)
+            } catch {
                 
-                self.delegate?.present(error: error)
+                delegate?.present(error: error)
             }
             
-            self.viewModel.updateDefaultSelection()
+            viewModel.updateDefaultSelection()
             
             // When item is deleted;
             // - reload sidebar
             // - reload editor
             // - select appropriate inspector view
             
-            self.sidebarContainer.reload()
-            self.editorContainer.reload()
-            self.inspectorContainer.reload()
+            sidebarContainer.reload()
+            editorContainer.reload()
+            inspectorContainer.reload()
         }
     }
 }
 
 extension WorldContainer: @preconcurrency WorldSidebarContainerDelegate {
     
-    func worldSidebarContainer(_ container: WorldSidebarContainer,
+    func worldSidebarContainer(_: WorldSidebarContainer,
                                didRequestDeletionFor selection: Document.Selection) {
         
         presentDeletionAlert(selection: selection)
     }
     
-    func worldSidebarContainer(_ container: WorldSidebarContainer,
+    func worldSidebarContainer(_: WorldSidebarContainer,
                                didRequestEditingFor selection: Document.Selection) {
         
         delegate?.worldContainer(self,
                                  didRequestEditingFor: selection)
     }
     
-    internal func worldSidebarContainer(_ container: WorldSidebarContainer,
+    internal func worldSidebarContainer(_: WorldSidebarContainer,
                                         didSelect selection: Document.Selection) {
         
         viewModel.update(selection: selection)
@@ -215,7 +214,7 @@ extension WorldContainer: @preconcurrency WorldSidebarContainerDelegate {
 
 extension WorldContainer: @preconcurrency WorldEditorContainerDelegate {
     
-    internal func worldEditorContainer(_ container: WorldEditorContainer,
+    internal func worldEditorContainer(_: WorldEditorContainer,
                                        didSelect selection: Document.Selection) {
         
         viewModel.update(selection: selection)
@@ -236,21 +235,21 @@ extension WorldContainer: @preconcurrency WorldEditorContainerDelegate {
 
 extension WorldContainer: @preconcurrency WorldInspectorContainerDelegate {
     
-    internal func worldInspectorContainer(_ container: WorldInspectorContainer,
+    internal func worldInspectorContainer(_: WorldInspectorContainer,
                                           didRequestDeletionFor selection: Document.Selection) {
         
         presentDeletionAlert(selection: selection)
     }
     
-    internal func worldInspectorContainer(_ container: WorldInspectorContainer,
+    internal func worldInspectorContainer(_: WorldInspectorContainer,
                                           didRequestEditingFor selection: Document.Selection) {
         
         delegate?.worldContainer(self,
                                  didRequestEditingFor: selection)
     }
     
-    internal func worldInspectorContainer(_ container: WorldInspectorContainer,
-                                          didUpdate selection: Document.Selection) {
+    internal func worldInspectorContainer(_: WorldInspectorContainer,
+                                          didUpdate _: Document.Selection) {
         
         // When item properties are modified from inspector;
         // - select appropriate item in sidebar

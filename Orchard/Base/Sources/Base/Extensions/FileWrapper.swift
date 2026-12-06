@@ -9,7 +9,7 @@ import Foundation
 
 extension FileWrapper {
     
-    internal enum Key {
+    enum Key {
         
         case region(triangle: Triangle)
         case regions
@@ -29,10 +29,10 @@ extension FileWrapper {
             
             switch self {
                 
-            case .region(let triangle): triangle.id
+            case let .region(triangle): triangle.id
             case .regions: "regions"
             case .world: "world"
-            case .zone(let triangle): triangle.id
+            case let .zone(triangle): triangle.id
             case .zones: "zones"
             }
         }
@@ -50,22 +50,21 @@ extension FileWrapper {
         }
     }
     
-    internal func fileWrapper(forKey key: Key) -> FileWrapper? {
+    func fileWrapper(forKey key: Key) -> FileWrapper? {
         
         fileWrappers?[key.path]
     }
     
-    internal func regularFileContents(forKey key: Key) -> Data? {
+    func regularFileContents(forKey key: Key) -> Data? {
         
         fileWrapper(forKey: key)?.regularFileContents
     }
 }
 
-extension Dictionary where Key == String,
-                           Value == FileWrapper {
+extension [String: FileWrapper] {
     
-    internal mutating func write(value: FileWrapper,
-                                 forKey key: FileWrapper.Key) {
+    mutating func write(value: FileWrapper,
+                        forKey key: FileWrapper.Key) {
         
         self[key.path] = value
     }

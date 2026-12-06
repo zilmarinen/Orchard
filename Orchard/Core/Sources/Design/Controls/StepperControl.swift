@@ -11,7 +11,7 @@ import Base
 
 public class StepperControl: NSView {
     
-    public typealias ValueDidChange = ((Int) -> Void)
+    public typealias ValueDidChange = (Int) -> Void
     
     // MARK: Label
     
@@ -90,7 +90,7 @@ public class StepperControl: NSView {
     
     public var valueDidChange: ValueDidChange?
     
-    required public init(title: String,
+    public required init(title: String,
                          value: Int) {
         
         super.init(frame: .zero)
@@ -104,39 +104,38 @@ public class StepperControl: NSView {
         addSubview(textField)
         addSubview(stepper)
         
-        NSLayoutConstraint.activate([
-            
-            textLabel.leadingAnchor.constraint(equalTo: leadingAnchor,
-                                               constant: .padding),
-            textLabel.trailingAnchor.constraint(equalTo: trailingAnchor,
-                                                constant: -.padding),
-            textLabel.topAnchor.constraint(equalTo: topAnchor,
-                                           constant: .margin),
-            
-            textField.topAnchor.constraint(equalTo: textLabel.bottomAnchor,
-                                           constant: .margin),
-            
-            textField.leadingAnchor.constraint(equalTo: leadingAnchor,
-                                               constant: .padding),
-            textField.bottomAnchor.constraint(equalTo: bottomAnchor,
-                                              constant: -.padding),
-            
-            stepper.leadingAnchor.constraint(equalTo: textField.trailingAnchor,
-                                             constant: .padding),
-            stepper.trailingAnchor.constraint(equalTo: trailingAnchor,
-                                              constant: -.padding),
-            stepper.centerYAnchor.constraint(equalTo: textField.centerYAnchor)
-        ])
+        NSLayoutConstraint.activate([textLabel.leadingAnchor.constraint(equalTo: leadingAnchor,
+                                                                        constant: .padding),
+                                     textLabel.trailingAnchor.constraint(equalTo: trailingAnchor,
+                                                                         constant: -.padding),
+                                     textLabel.topAnchor.constraint(equalTo: topAnchor,
+                                                                    constant: .margin),
+                                     
+                                     textField.topAnchor.constraint(equalTo: textLabel.bottomAnchor,
+                                                                    constant: .margin),
+                                     
+                                     textField.leadingAnchor.constraint(equalTo: leadingAnchor,
+                                                                        constant: .padding),
+                                     textField.bottomAnchor.constraint(equalTo: bottomAnchor,
+                                                                       constant: -.padding),
+                                     
+                                     stepper.leadingAnchor.constraint(equalTo: textField.trailingAnchor,
+                                                                      constant: .padding),
+                                     stepper.trailingAnchor.constraint(equalTo: trailingAnchor,
+                                                                       constant: -.padding),
+                                     stepper.centerYAnchor.constraint(equalTo: textField.centerYAnchor)])
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 }
 
 extension StepperControl {
     
     @objc
-    private func stepper(_ sender: NSStepper) {
+    private func stepper(_: NSStepper) {
         
         textField.integerValue = stepper.integerValue
         

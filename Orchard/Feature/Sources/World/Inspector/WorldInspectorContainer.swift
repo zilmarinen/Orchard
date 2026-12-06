@@ -37,7 +37,7 @@ internal class WorldInspectorContainer: ContainerViewController {
         super.init()
     }
     
-    internal override func viewDidLoad() {
+    override internal func viewDidLoad() {
         
         super.viewDidLoad()
         

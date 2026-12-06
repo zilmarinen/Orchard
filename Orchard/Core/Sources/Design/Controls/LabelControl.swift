@@ -51,7 +51,7 @@ public class LabelControl: NSView {
         set { textField.stringValue = newValue }
     }
     
-    required public init(title: String,
+    public required init(title: String,
                          value: String? = "") {
         
         super.init(frame: .zero)
@@ -70,24 +70,23 @@ public class LabelControl: NSView {
         layer?.borderColor = NSColor.unemphasizedSelectedContentBackgroundColor.cgColor
         layer?.borderWidth = .borderWidth
         
-        NSLayoutConstraint.activate([
-            
-            textField.leadingAnchor.constraint(equalTo: leadingAnchor,
-                                               constant: .padding),
-            textField.topAnchor.constraint(equalTo: topAnchor,
-                                           constant: .margin),
-            textField.bottomAnchor.constraint(equalTo: bottomAnchor,
-                                              constant: -.margin),
-            
-            textLabel.centerYAnchor.constraint(equalTo: textField.centerYAnchor),
-            
-            textLabel.leadingAnchor.constraint(equalTo: textField.trailingAnchor,
-                                               constant: .margin),
-            textLabel.trailingAnchor.constraint(equalTo: trailingAnchor,
-                                                constant: -.padding),
-        ])
+        NSLayoutConstraint.activate([textField.leadingAnchor.constraint(equalTo: leadingAnchor,
+                                                                        constant: .padding),
+                                     textField.topAnchor.constraint(equalTo: topAnchor,
+                                                                    constant: .margin),
+                                     textField.bottomAnchor.constraint(equalTo: bottomAnchor,
+                                                                       constant: -.margin),
+                                     
+                                     textLabel.centerYAnchor.constraint(equalTo: textField.centerYAnchor),
+                                     
+                                     textLabel.leadingAnchor.constraint(equalTo: textField.trailingAnchor,
+                                                                        constant: .margin),
+                                     textLabel.trailingAnchor.constraint(equalTo: trailingAnchor,
+                                                                         constant: -.padding)])
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 }

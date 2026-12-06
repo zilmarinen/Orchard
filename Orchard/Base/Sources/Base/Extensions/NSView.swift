@@ -6,25 +6,19 @@
 
 import AppKit
 
-extension NSView {
+public extension NSView {
     
-    public func center(in view: NSView) {
+    func center(in view: NSView) {
         
-        NSLayoutConstraint.activate([
-            
-            centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
-            centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor)
-        ])
+        NSLayoutConstraint.activate([centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
+                                     centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor)])
     }
     
-    public func pinEdges(to view: NSView) {
+    func pinEdges(to view: NSView) {
         
-        NSLayoutConstraint.activate([
-            
-            topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor),
-            bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
-            rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor)
-        ])
+        NSLayoutConstraint.activate([topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+                                     leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor),
+                                     bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+                                     rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor)])
     }
 }

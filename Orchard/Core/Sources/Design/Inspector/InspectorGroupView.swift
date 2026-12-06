@@ -32,7 +32,7 @@ open class InspectorGroupView: NSView {
         $0.layer?.borderColor = NSColor.unemphasizedSelectedContentBackgroundColor.cgColor
         $0.layer?.borderWidth = .borderWidth
     }
- 
+    
     private lazy var stackView = with(NSStackView()) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
@@ -52,7 +52,7 @@ open class InspectorGroupView: NSView {
         set { textLabel.stringValue = newValue }
     }
     
-    public override init(frame frameRect: NSRect) {
+    override public init(frame frameRect: NSRect) {
         
         super.init(frame: frameRect)
         
@@ -60,43 +60,42 @@ open class InspectorGroupView: NSView {
         addSubview(groupView)
         groupView.addSubview(stackView)
         
-        NSLayoutConstraint.activate([
-            
-            textLabel.leadingAnchor.constraint(equalTo: leadingAnchor,
-                                               constant: .padding),
-            textLabel.trailingAnchor.constraint(equalTo: trailingAnchor,
-                                                constant: -.padding),
-            textLabel.topAnchor.constraint(equalTo: topAnchor,
-                                           constant: .padding),
-            
-            groupView.topAnchor.constraint(equalTo: textLabel.bottomAnchor,
-                                       constant: .padding),
-            
-            groupView.leadingAnchor.constraint(equalTo: leadingAnchor,
-                                           constant: .padding),
-            groupView.trailingAnchor.constraint(equalTo: trailingAnchor,
-                                            constant: -.padding),
-            groupView.bottomAnchor.constraint(equalTo: bottomAnchor,
-                                          constant: -.padding),
-            
-            stackView.topAnchor.constraint(equalTo: groupView.safeAreaLayoutGuide.topAnchor,
-                                           constant: .padding),
-            stackView.leftAnchor.constraint(equalTo: groupView.safeAreaLayoutGuide.leftAnchor,
-                                            constant: .padding),
-            stackView.bottomAnchor.constraint(equalTo: groupView.safeAreaLayoutGuide.bottomAnchor,
-                                              constant: -.padding),
-            stackView.rightAnchor.constraint(equalTo: groupView.safeAreaLayoutGuide.rightAnchor,
-                                             constant: -.padding)
-        ])
+        NSLayoutConstraint.activate([textLabel.leadingAnchor.constraint(equalTo: leadingAnchor,
+                                                                        constant: .padding),
+                                     textLabel.trailingAnchor.constraint(equalTo: trailingAnchor,
+                                                                         constant: -.padding),
+                                     textLabel.topAnchor.constraint(equalTo: topAnchor,
+                                                                    constant: .padding),
+                                     
+                                     groupView.topAnchor.constraint(equalTo: textLabel.bottomAnchor,
+                                                                    constant: .padding),
+                                     
+                                     groupView.leadingAnchor.constraint(equalTo: leadingAnchor,
+                                                                        constant: .padding),
+                                     groupView.trailingAnchor.constraint(equalTo: trailingAnchor,
+                                                                         constant: -.padding),
+                                     groupView.bottomAnchor.constraint(equalTo: bottomAnchor,
+                                                                       constant: -.padding),
+                                     
+                                     stackView.topAnchor.constraint(equalTo: groupView.safeAreaLayoutGuide.topAnchor,
+                                                                    constant: .padding),
+                                     stackView.leftAnchor.constraint(equalTo: groupView.safeAreaLayoutGuide.leftAnchor,
+                                                                     constant: .padding),
+                                     stackView.bottomAnchor.constraint(equalTo: groupView.safeAreaLayoutGuide.bottomAnchor,
+                                                                       constant: -.padding),
+                                     stackView.rightAnchor.constraint(equalTo: groupView.safeAreaLayoutGuide.rightAnchor,
+                                                                      constant: -.padding)])
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 }
 
-extension InspectorGroupView {
+public extension InspectorGroupView {
     
-    public func addArrangedSubview(_ view: NSView) {
+    func addArrangedSubview(_ view: NSView) {
         
         view.translatesAutoresizingMaskIntoConstraints = false
         view.setContentHuggingPriority(.defaultLow,
@@ -107,7 +106,7 @@ extension InspectorGroupView {
         stackView.addArrangedSubview(view)
     }
     
-    public func removeAllArrangedSubviews() {
+    func removeAllArrangedSubviews() {
         
         stackView.subviews.forEach { $0.removeFromSuperview() }
     }

@@ -11,7 +11,7 @@ import Base
 
 public class CheckboxControl: NSView {
     
-    public typealias ValueDidChange = ((Bool) -> Void)
+    public typealias ValueDidChange = (Bool) -> Void
     
     // MARK: Label
     
@@ -36,7 +36,7 @@ public class CheckboxControl: NSView {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.font = .systemFont(ofSize: NSFont.systemFontSize)
         $0.setContentHuggingPriority(.defaultHigh,
-                                       for: .horizontal)
+                                     for: .horizontal)
     }
     
     public var title: String {
@@ -57,7 +57,7 @@ public class CheckboxControl: NSView {
     
     public var valueDidChange: ValueDidChange?
     
-    required public init(title: String,
+    public required init(title: String,
                          value: Bool) {
         
         super.init(frame: .zero)
@@ -70,26 +70,25 @@ public class CheckboxControl: NSView {
         addSubview(checkbox)
         addSubview(textLabel)
         
-        NSLayoutConstraint.activate([
-            
-            checkbox.leadingAnchor.constraint(equalTo: leadingAnchor,
-                                              constant: .padding),
-            checkbox.topAnchor.constraint(equalTo: topAnchor,
-                                          constant: .margin),
-            checkbox.bottomAnchor.constraint(equalTo: bottomAnchor,
-                                             constant: -.margin),
-            
-            textLabel.centerYAnchor.constraint(equalTo: checkbox.centerYAnchor),
-            
-            textLabel.leadingAnchor.constraint(equalTo: checkbox.trailingAnchor,
-                                               constant: .margin),
-            textLabel.trailingAnchor.constraint(equalTo: trailingAnchor,
-                                                constant: -.padding),
-        ])
+        NSLayoutConstraint.activate([checkbox.leadingAnchor.constraint(equalTo: leadingAnchor,
+                                                                       constant: .padding),
+                                     checkbox.topAnchor.constraint(equalTo: topAnchor,
+                                                                   constant: .margin),
+                                     checkbox.bottomAnchor.constraint(equalTo: bottomAnchor,
+                                                                      constant: -.margin),
+                                     
+                                     textLabel.centerYAnchor.constraint(equalTo: checkbox.centerYAnchor),
+                                     
+                                     textLabel.leadingAnchor.constraint(equalTo: checkbox.trailingAnchor,
+                                                                        constant: .margin),
+                                     textLabel.trailingAnchor.constraint(equalTo: trailingAnchor,
+                                                                         constant: -.padding)])
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
     
     @objc
     private func button(_ sender: NSButton) {

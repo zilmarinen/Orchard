@@ -7,8 +7,7 @@
 import AppKit
 import Foundation
 
-public protocol TreeNode: Equatable,
-                          Hashable {
+public protocol TreeNode: Equatable, Hashable {
     
     var displayName: String { get }
     var image: NSImage? { get }
@@ -23,23 +22,23 @@ public protocol TreeNode: Equatable,
     func contains(child: any TreeNode) -> Bool
 }
 
-extension TreeNode {
+public extension TreeNode {
     
-    public var isGroup: Bool { false }
+    var isGroup: Bool { false }
     
-    public var isLeaf: Bool { childCount == 0 }
+    var isLeaf: Bool { childCount == 0 }
     
-    public var childCount: Int { children?.count ?? 0 }
+    var childCount: Int { children?.count ?? 0 }
     
-    public func child(at index: Int) -> any TreeNode {
-     
+    func child(at index: Int) -> any TreeNode {
+        
         guard let children,
               index < childCount else { fatalError("Invalid child index") }
         
         return children[index]
     }
     
-    public func contains(child: any TreeNode) -> Bool {
+    func contains(child: any TreeNode) -> Bool {
         
         guard let children else { return false }
         
@@ -54,7 +53,7 @@ extension TreeNode {
         return false
     }
     
-    public func isEqual<T: Equatable>(to rhs: T) -> Bool {
+    func isEqual<T: Equatable>(to rhs: T) -> Bool {
         
         guard let lhs = self as? T else { return false }
         

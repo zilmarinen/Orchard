@@ -6,8 +6,8 @@
 
 import AppKit
 
-extension NSStoryboard {
+public extension NSStoryboard {
     
-    public static let main: NSStoryboard.Name = NSStoryboard.Name("Main")
-    public static let scene: NSStoryboard.SceneIdentifier = NSStoryboard.SceneIdentifier("Document Window Controller")
+    static let main: NSStoryboard.Name = .init("Main")
+    static let scene: NSStoryboard.SceneIdentifier = .init("Document Window Controller")
 }

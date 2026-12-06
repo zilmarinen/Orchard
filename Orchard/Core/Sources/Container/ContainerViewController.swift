@@ -26,9 +26,11 @@ open class ContainerViewController: NSViewController {
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
     
-    open override func viewDidLoad() {
+    override open func viewDidLoad() {
         
         super.viewDidLoad()
         
@@ -39,11 +41,11 @@ open class ContainerViewController: NSViewController {
         view.layer?.backgroundColor = NSColor.quinarySystemFill.cgColor
         
         guard let content else { return }
-            
+        
         swap(from: nil,
              to: content)
     }
-        
+    
     public func set(content newContent: NSViewController?) {
         
         if let newContent {

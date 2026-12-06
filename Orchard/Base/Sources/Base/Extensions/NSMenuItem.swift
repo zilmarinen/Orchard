@@ -7,9 +7,9 @@
 
 import AppKit
 
-extension NSMenuItem {
+public extension NSMenuItem {
     
-    public enum ItemType: Identifiable {
+    enum ItemType: Identifiable {
         
         case deleteRegion
         case deleteZone
@@ -23,16 +23,15 @@ extension NSMenuItem {
                 
             case .deleteRegion: "Delete Region"
             case .deleteZone: "Delete Zone"
-                
             case .focusRegion: "Focus Region"
             case .focusZone: "Focus Zone"
             }
         }
     }
     
-    public convenience init(type: ItemType,
-                            target: AnyObject? = nil,
-                            action: Selector? = nil) {
+    convenience init(type: ItemType,
+                     target: AnyObject? = nil,
+                     action: Selector? = nil) {
         
         self.init(title: type.id,
                   action: action,

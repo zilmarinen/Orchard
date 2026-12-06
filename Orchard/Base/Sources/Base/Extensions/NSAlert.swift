@@ -6,9 +6,9 @@
 
 import AppKit
 
-extension NSAlert {
+public extension NSAlert {
     
-    public enum AlertType {
+    enum AlertType {
         
         case deleteRegion(identifier: String)
         case deleteZone(identifier: String)
@@ -17,8 +17,8 @@ extension NSAlert {
             
             switch self {
                 
-            case .deleteRegion(let identifier): "Do you want Delete Region \"\(identifier)\"?"
-            case .deleteZone(let identifier): "Do you want Delete Zone \"\(identifier)\"?"
+            case let .deleteRegion(identifier): "Do you want Delete Region \"\(identifier)\"?"
+            case let .deleteZone(identifier): "Do you want Delete Zone \"\(identifier)\"?"
             }
         }
         
@@ -32,9 +32,9 @@ extension NSAlert {
         }
     }
     
-    public convenience init(type: AlertType,
-                            style: NSAlert.Style = .warning,
-                            buttons: [NSAlert.Button]) {
+    convenience init(type: AlertType,
+                     style: NSAlert.Style = .warning,
+                     buttons: [NSAlert.Button]) {
         
         self.init()
         
@@ -46,10 +46,10 @@ extension NSAlert {
     }
 }
 
-extension NSAlert {
+public extension NSAlert {
     
-    public enum Button: String,
-                        Identifiable {
+    enum Button: String,
+        Identifiable {
         
         case cancel
         case delete

@@ -8,16 +8,14 @@ import AppKit
 import Deltille
 import Foundation
 
-public class ZoneIntermediate: NSObject,
-                               Codable,
-                               TreeNode {
+public class ZoneIntermediate: NSObject, Codable, TreeNode {
     
     public let triangle: Triangle
     public var identifier: String
     
     public init(_ triangle: Triangle,
                 _ identifier: String? = nil) {
-     
+        
         self.triangle = triangle
         self.identifier = identifier ?? triangle.id
     }

@@ -26,7 +26,9 @@ internal class OutlineView: NSOutlineView {
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
     
     override func draw(_ dirtyRect: NSRect) {
         

@@ -66,26 +66,25 @@ public class SidebarItemView: NSTableRowView {
         addSubview(textLabel)
         addSubview(badgeLabel)
         
-        NSLayoutConstraint.activate([
-            
-            imageView.leftAnchor.constraint(equalTo: safeAreaLayoutGuide.leftAnchor,
-                                            constant: .margin),
-            imageView.topAnchor.constraint(equalTo: textLabel.topAnchor),
-            imageView.bottomAnchor.constraint(equalTo: textLabel.bottomAnchor),
-            imageView.widthAnchor.constraint(equalTo: imageView.heightAnchor),
-            
-            textLabel.centerYAnchor.constraint(equalTo: safeAreaLayoutGuide.centerYAnchor),
-            textLabel.leftAnchor.constraint(equalTo: imageView.rightAnchor,
-                                            constant: .margin),
-            
-            badgeLabel.leftAnchor.constraint(equalTo: textLabel.rightAnchor,
-                                             constant: .margin),
-            badgeLabel.rightAnchor.constraint(equalTo: safeAreaLayoutGuide.rightAnchor),
-            badgeLabel.centerYAnchor.constraint(equalTo: textLabel.centerYAnchor),
-            badgeLabel.widthAnchor.constraint(greaterThanOrEqualTo: badgeLabel.heightAnchor),
-        ])
+        NSLayoutConstraint.activate([imageView.leftAnchor.constraint(equalTo: safeAreaLayoutGuide.leftAnchor,
+                                                                     constant: .margin),
+                                     imageView.topAnchor.constraint(equalTo: textLabel.topAnchor),
+                                     imageView.bottomAnchor.constraint(equalTo: textLabel.bottomAnchor),
+                                     imageView.widthAnchor.constraint(equalTo: imageView.heightAnchor),
+                                     
+                                     textLabel.centerYAnchor.constraint(equalTo: safeAreaLayoutGuide.centerYAnchor),
+                                     textLabel.leftAnchor.constraint(equalTo: imageView.rightAnchor,
+                                                                     constant: .margin),
+                                     
+                                     badgeLabel.leftAnchor.constraint(equalTo: textLabel.rightAnchor,
+                                                                      constant: .margin),
+                                     badgeLabel.rightAnchor.constraint(equalTo: safeAreaLayoutGuide.rightAnchor),
+                                     badgeLabel.centerYAnchor.constraint(equalTo: textLabel.centerYAnchor),
+                                     badgeLabel.widthAnchor.constraint(greaterThanOrEqualTo: badgeLabel.heightAnchor)])
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 }

@@ -7,10 +7,10 @@
 import AppKit
 import Carbon
 
-extension NSEvent {
+public extension NSEvent {
     
-    public enum KeyCode: Int,
-                         Identifiable {
+    enum KeyCode: Int,
+        Identifiable {
         
         case a = 0
         case d = 2

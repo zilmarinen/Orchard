@@ -1,4 +1,4 @@
- //
+//
 //  Document.swift
 //
 //  Created by Zack Brown on 11/07/2025.
@@ -19,21 +19,21 @@ public final class Document: NSDocument {
         case zone(triangle: Triangle)
     }
     
-    public override class var autosavesInPlace: Bool { true }
-    public override nonisolated var isEntireFileLoaded: Bool { true }
-    public override class var readableTypes: [String] { [UTType.documentReadableType.identifier] }
-    public override class var writableTypes: [String] { [UTType.documentWriteableType.identifier] }
+    override public class var autosavesInPlace: Bool { true }
+    override public nonisolated var isEntireFileLoaded: Bool { true }
+    override public class var readableTypes: [String] { [UTType.documentReadableType.identifier] }
+    override public class var writableTypes: [String] { [UTType.documentWriteableType.identifier] }
     
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
     
-    nonisolated(unsafe) private(set) public var regionIntermediates: [Triangle : RegionIntermediate] = [:]
-    nonisolated(unsafe) private(set) public var zoneIntermediates: [Triangle : ZoneIntermediate] = [:]
+    public private(set) nonisolated(unsafe) var regionIntermediates: [Triangle: RegionIntermediate] = [:]
+    public private(set) nonisolated(unsafe) var zoneIntermediates: [Triangle: ZoneIntermediate] = [:]
     
-    nonisolated(unsafe) private(set) var regions: [Triangle : Data] = [:]
-    nonisolated(unsafe) private(set) var zones: [Triangle : Data] = [:]
+    private(set) nonisolated(unsafe) var regions: [Triangle: Data] = [:]
+    private(set) nonisolated(unsafe) var zones: [Triangle: Data] = [:]
     
-    public override func makeWindowControllers() {
+    override public func makeWindowControllers() {
         
         let storyboard = NSStoryboard(name: NSStoryboard.main,
                                       bundle: nil)
@@ -42,33 +42,33 @@ public final class Document: NSDocument {
         
         addWindowController(windowController)
     }
-
-    public override func fileWrapper(ofType typeName: String) throws -> FileWrapper {
+    
+    override public func fileWrapper(ofType _: String) throws -> FileWrapper {
         
         let world = WorldIntermediate(regions: Array(regionIntermediates.values),
                                       zones: Array(zoneIntermediates.values))
         
-        var package: [String : FileWrapper] = [:]
+        var package: [String: FileWrapper] = [:]
         
         // MARK: World
         
-        package.write(value: .init(regularFileWithContents: try encoder.encode(world)),
-                      forKey: .world)
+        try package.write(value: .init(regularFileWithContents: encoder.encode(world)),
+                          forKey: .world)
         
         // MARK: Regions
         
-        let regionFileWrappers = regions.reduce(into: [String : FileWrapper]()) { result, region in
+        let regionFileWrappers = regions.reduce(into: [String: FileWrapper]()) { result, region in
             
             result.write(value: .init(regularFileWithContents: region.value),
                          forKey: .region(triangle: region.key))
         }
         
         package.write(value: .init(directoryWithFileWrappers: regionFileWrappers),
-                           forKey: .regions)
+                      forKey: .regions)
         
         // MARK: Zones
         
-        let zoneFileWrappers = zones.reduce(into: [String : FileWrapper]()) { result, zone in
+        let zoneFileWrappers = zones.reduce(into: [String: FileWrapper]()) { result, zone in
             
             result.write(value: .init(regularFileWithContents: zone.value),
                          forKey: .zone(triangle: zone.key))
@@ -80,8 +80,8 @@ public final class Document: NSDocument {
         return FileWrapper(directoryWithFileWrappers: package)
     }
     
-    public override func read(from fileWrapper: FileWrapper,
-                              ofType typeName: String) throws {
+    override public func read(from fileWrapper: FileWrapper,
+                              ofType _: String) throws {
         
         guard let worldData = fileWrapper.regularFileContents(forKey: .world),
               let regionFileWrapper = fileWrapper.fileWrapper(forKey: .regions),
@@ -92,19 +92,19 @@ public final class Document: NSDocument {
         let world = try decoder.decode(WorldIntermediate.self,
                                        from: worldData)
         
-        self.regionIntermediates = world.regions.reduce(into: [:]) { result, intermediate in
-         
+        regionIntermediates = world.regions.reduce(into: [:]) { result, intermediate in
+            
             result[intermediate.triangle] = intermediate
         }
         
-        self.zoneIntermediates = world.zones.reduce(into: [:]) { result, intermediate in
-         
+        zoneIntermediates = world.zones.reduce(into: [:]) { result, intermediate in
+            
             result[intermediate.triangle] = intermediate
         }
         
         // MARK: Regions
         
-        self.regions = try world.regions.reduce(into: [:]) { result, intermediate in
+        regions = try world.regions.reduce(into: [:]) { result, intermediate in
             
             guard let regionData = regionFileWrapper.regularFileContents(forKey: .region(triangle: intermediate.triangle)) else { throw CocoaError(.fileReadNoSuchFile) }
             
@@ -113,8 +113,8 @@ public final class Document: NSDocument {
         
         // MARK: Zones
         
-        self.zones = try world.zones.reduce(into: [:]) { result, intermediate in
-        
+        zones = try world.zones.reduce(into: [:]) { result, intermediate in
+            
             guard let zoneData = zoneFileWrapper.regularFileContents(forKey: .zone(triangle: intermediate.triangle)) else { throw CocoaError(.fileReadNoSuchFile) }
             
             result[intermediate.triangle] = zoneData
@@ -122,37 +122,37 @@ public final class Document: NSDocument {
     }
 }
 
-extension Document {
+public extension Document {
     
     // MARK: Region Intermediate
     
-    public func region(intermediate triangle: Triangle) -> RegionIntermediate? {
+    func region(intermediate triangle: Triangle) -> RegionIntermediate? {
         
         regionIntermediates[triangle]
     }
     
-    public func update(region triangle: Triangle,
-                       identifier: String) {
+    func update(region triangle: Triangle,
+                identifier: String) {
         
         regionIntermediates[triangle]?.identifier = identifier
     }
     
     // MARK: Zone Intermediate
     
-    public func zone(intermediate triangle: Triangle) -> ZoneIntermediate? {
+    func zone(intermediate triangle: Triangle) -> ZoneIntermediate? {
         
         zoneIntermediates[triangle]
     }
     
-    public func update(zone triangle: Triangle,
-                       identifier: String) {
+    func update(zone triangle: Triangle,
+                identifier: String) {
         
         zoneIntermediates[triangle]?.identifier = identifier
     }
     
     // MARK: Regions
     
-    public func region(for triangle: Triangle) throws -> Region? {
+    func region(for triangle: Triangle) throws -> Region? {
         
         guard let data = regions[triangle] else { return nil }
         
@@ -160,8 +160,8 @@ extension Document {
                                   from: data)
     }
     
-    public func create(region triangle: Triangle,
-                       identifier: String? = nil) throws -> Region {
+    func create(region triangle: Triangle,
+                identifier: String? = nil) throws -> Region {
         
         let intermediate = RegionIntermediate(triangle,
                                               identifier)
@@ -173,7 +173,7 @@ extension Document {
         return region
     }
     
-    public func delete(region triangle: Triangle) throws {
+    func delete(region triangle: Triangle) throws {
         
         guard regions[triangle] != nil || regionIntermediates[triangle] != nil else { return }
         
@@ -192,7 +192,7 @@ extension Document {
         }
     }
     
-    public func save(region: Region) throws {
+    func save(region: Region) throws {
         
         guard !region.isEmpty else {
             
@@ -207,7 +207,7 @@ extension Document {
     }
     
 //    // MARK: Zones
-//    
+//
 //    public func zone(for triangle: Triangle) throws -> RegionSlice? {
 //
 //        guard let data = zones[triangle] else { return nil }
@@ -215,10 +215,10 @@ extension Document {
 //        return try decoder.decode(RegionSlice.self,
 //                                  from: data)
 //    }
-//    
+//
 //    public func create(zone triangle: Triangle,
 //                       identifier: String? = nil) throws -> RegionSlice {
-//        
+//
 //        let intermediate = ZoneIntermediate(triangle,
 //                                            identifier)
 //        let region = RegionSlice(empty: triangle)
@@ -228,33 +228,33 @@ extension Document {
 //
 //        return region
 //    }
-//    
+//
 //    public func delete(zone triangle: Triangle) throws {
 //
 //        guard zones[triangle] != nil || zoneIntermediates[triangle] != nil else { return }
 //
 //        zoneIntermediates[triangle] = nil
 //        zones[triangle] = nil
-//        
+//
 //        let sieve = triangle.sieve(for: .region)
-//        
+//
 //        for adjacent in triangle.perimeter {
-//            
+//
 //            guard let neighbour = try zone(for: adjacent.triangle) else { continue }
 //
 //            neighbour.remove(values: sieve)
-//            
+//
 //            try save(zone: neighbour)
 //        }
 //    }
-//    
+//
 //    public func save(zone: RegionSlice) throws {
-//        
+//
 //        guard !zone.isEmpty else {
-//            
+//
 //            return try delete(zone: zone.triangle)
 //        }
-//        
+//
 //        zones[zone.triangle] = try encoder.encode(zone)
 //
 //        guard zoneIntermediates[zone.triangle] == nil else { return }

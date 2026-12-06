@@ -33,15 +33,14 @@ public class SidebarGroupView: NSTableRowView {
         
         addSubview(textLabel)
         
-        NSLayoutConstraint.activate([
-            
-            textLabel.leftAnchor.constraint(equalTo: safeAreaLayoutGuide.leftAnchor,
-                                            constant: .margin),
-            textLabel.rightAnchor.constraint(equalTo: safeAreaLayoutGuide.rightAnchor),
-            textLabel.centerYAnchor.constraint(equalTo: safeAreaLayoutGuide.centerYAnchor),
-        ])
+        NSLayoutConstraint.activate([textLabel.leftAnchor.constraint(equalTo: safeAreaLayoutGuide.leftAnchor,
+                                                                     constant: .margin),
+                                     textLabel.rightAnchor.constraint(equalTo: safeAreaLayoutGuide.rightAnchor),
+                                     textLabel.centerYAnchor.constraint(equalTo: safeAreaLayoutGuide.centerYAnchor)])
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 }

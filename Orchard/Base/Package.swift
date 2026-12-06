@@ -3,23 +3,15 @@
 
 import PackageDescription
 
-let package = Package(
-    name: "Base",
-    platforms: [.macOS(.v26)],
-    products: [
-        .library(name: "Base",
-                 targets: ["Base"]),
-    ],
-    dependencies: [
-        .package(path: "../../../Alluvium"),
-        .package(url: "https://github.com/zilmarinen/Deltille.git",
-                 branch: "main"),
-        .package(path: "../../../Harvest")
-    ],
-    targets: [
-        .target(name: "Base",
-                dependencies: ["Alluvium",
-                               "Deltille",
-                               "Harvest"])
-    ]
-)
+let package = Package(name: "Base",
+                      platforms: [.macOS(.v26)],
+                      products: [.library(name: "Base",
+                                          targets: ["Base"])],
+                      dependencies: [.package(path: "../../../Alluvium"),
+                                     .package(url: "https://github.com/zilmarinen/Deltille.git",
+                                              branch: "main"),
+                                     .package(path: "../../../Harvest")],
+                      targets: [.target(name: "Base",
+                                        dependencies: ["Alluvium",
+                                                       "Deltille",
+                                                       "Harvest"])])

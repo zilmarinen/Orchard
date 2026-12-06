@@ -83,7 +83,7 @@ public class ColorPaletteControl: NSView {
         didSet { reload() }
     }
     
-    required public init(value: ColorPalette) {
+    public required init(value: ColorPalette) {
         
         self.value = value
         
@@ -91,24 +91,23 @@ public class ColorPaletteControl: NSView {
         
         addSubview(stackView)
         
-        NSLayoutConstraint.activate([
-            
-            stackView.topAnchor.constraint(equalTo: topAnchor,
-                                           constant: .padding),
-            stackView.leadingAnchor.constraint(equalTo: leadingAnchor,
-                                               constant: .padding),
-            stackView.trailingAnchor.constraint(equalTo: trailingAnchor,
-                                                constant: -.padding),
-            stackView.bottomAnchor.constraint(equalTo: bottomAnchor,
-                                              constant: -.padding),
-            stackView.heightAnchor.constraint(equalToConstant: .defaultControlHeight)
-        ])
+        NSLayoutConstraint.activate([stackView.topAnchor.constraint(equalTo: topAnchor,
+                                                                    constant: .padding),
+                                     stackView.leadingAnchor.constraint(equalTo: leadingAnchor,
+                                                                        constant: .padding),
+                                     stackView.trailingAnchor.constraint(equalTo: trailingAnchor,
+                                                                         constant: -.padding),
+                                     stackView.bottomAnchor.constraint(equalTo: bottomAnchor,
+                                                                       constant: -.padding),
+                                     stackView.heightAnchor.constraint(equalToConstant: .defaultControlHeight)])
         
         reload()
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
     
     private func reload() {
         

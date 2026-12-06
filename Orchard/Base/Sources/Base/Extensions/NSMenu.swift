@@ -7,9 +7,9 @@
 
 import AppKit
 
-extension NSMenu {
+public extension NSMenu {
     
-    public enum MenuType: Identifiable {
+    enum MenuType: Identifiable {
         
         case editRegion
         case editZone
@@ -24,7 +24,7 @@ extension NSMenu {
         }
     }
     
-    public convenience init(type: MenuType) {
+    convenience init(type: MenuType) {
         
         self.init(title: type.id)
     }

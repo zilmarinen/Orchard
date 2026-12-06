@@ -9,11 +9,14 @@ import Cocoa
 
 @main
 class AppDelegate: NSObject,
-                   NSApplicationDelegate {
-
-    func applicationDidFinishLaunching(_ aNotification: Notification) {}
-
-    func applicationWillTerminate(_ aNotification: Notification) {}
-
-    func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
+    NSApplicationDelegate {
+    
+    func applicationDidFinishLaunching(_: Notification) {}
+    
+    func applicationWillTerminate(_: Notification) {}
+    
+    func applicationSupportsSecureRestorableState(_: NSApplication) -> Bool {
+        
+        true
+    }
 }

@@ -6,9 +6,9 @@
 
 import AppKit
 
-extension NSToolbarItem {
+public extension NSToolbarItem {
     
-    public convenience init(item: Item) {
+    convenience init(item: Item) {
         
         self.init(itemIdentifier: item.identifier)
         
@@ -21,8 +21,8 @@ extension NSToolbarItem {
         isBordered = true
     }
     
-    public enum Item: String,
-                      Identifiable {
+    enum Item: String,
+        Identifiable {
         
         case chevronBackward
         
@@ -53,7 +53,7 @@ extension NSToolbarItem {
     }
 }
 
-extension NSToolbarItem.Identifier {
+public extension NSToolbarItem.Identifier {
     
-    public static let chevronBackward = NSToolbarItem.Identifier("chevronBackward")
+    static let chevronBackward = NSToolbarItem.Identifier("chevronBackward")
 }

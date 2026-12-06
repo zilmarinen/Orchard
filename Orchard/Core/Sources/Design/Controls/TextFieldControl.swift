@@ -11,7 +11,7 @@ import Base
 
 public class TextFieldControl: NSView {
     
-    public typealias ValueDidChange = ((String) -> Void)
+    public typealias ValueDidChange = (String) -> Void
     
     // MARK: Label
     
@@ -57,7 +57,7 @@ public class TextFieldControl: NSView {
     
     public var valueDidChange: ValueDidChange?
     
-    required public init(title: String,
+    public required init(title: String,
                          value: String) {
         
         super.init(frame: .zero)
@@ -70,29 +70,28 @@ public class TextFieldControl: NSView {
         addSubview(textLabel)
         addSubview(textField)
         
-        NSLayoutConstraint.activate([
-            
-            textLabel.leadingAnchor.constraint(equalTo: leadingAnchor,
-                                               constant: .padding),
-            textLabel.trailingAnchor.constraint(equalTo: trailingAnchor,
-                                                constant: -.padding),
-            textLabel.topAnchor.constraint(equalTo: topAnchor,
-                                           constant: .margin),
-            
-            textField.topAnchor.constraint(equalTo: textLabel.bottomAnchor,
-                                           constant: .margin),
-            
-            textField.leadingAnchor.constraint(equalTo: leadingAnchor,
-                                               constant: .padding),
-            textField.trailingAnchor.constraint(equalTo: trailingAnchor,
-                                                constant: -.padding),
-            textField.bottomAnchor.constraint(equalTo: bottomAnchor,
-                                              constant: -.padding)
-        ])
+        NSLayoutConstraint.activate([textLabel.leadingAnchor.constraint(equalTo: leadingAnchor,
+                                                                        constant: .padding),
+                                     textLabel.trailingAnchor.constraint(equalTo: trailingAnchor,
+                                                                         constant: -.padding),
+                                     textLabel.topAnchor.constraint(equalTo: topAnchor,
+                                                                    constant: .margin),
+                                     
+                                     textField.topAnchor.constraint(equalTo: textLabel.bottomAnchor,
+                                                                    constant: .margin),
+                                     
+                                     textField.leadingAnchor.constraint(equalTo: leadingAnchor,
+                                                                        constant: .padding),
+                                     textField.trailingAnchor.constraint(equalTo: trailingAnchor,
+                                                                         constant: -.padding),
+                                     textField.bottomAnchor.constraint(equalTo: bottomAnchor,
+                                                                       constant: -.padding)])
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 }
 
 extension TextFieldControl: NSTextFieldDelegate {
@@ -106,8 +105,8 @@ extension TextFieldControl: NSTextFieldDelegate {
                           after: .debounceInterval) { [weak self] in
             
             guard let self else { return }
-         
-            self.valueDidChange?(sender.stringValue)
+            
+            valueDidChange?(sender.stringValue)
         }
     }
 }

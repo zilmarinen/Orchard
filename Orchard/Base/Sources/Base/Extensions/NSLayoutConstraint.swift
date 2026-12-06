@@ -6,8 +6,8 @@
 
 import AppKit
 
-extension NSLayoutConstraint.Priority {
+public extension NSLayoutConstraint.Priority {
     
-    public static let low = NSLayoutConstraint.Priority(rawValue: 1)
-    public static let high = NSLayoutConstraint.Priority(rawValue: 1000)
+    static let low = NSLayoutConstraint.Priority(rawValue: 1)
+    static let high = NSLayoutConstraint.Priority(rawValue: 1000)
 }

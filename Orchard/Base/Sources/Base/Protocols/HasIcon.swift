@@ -14,7 +14,7 @@ public protocol HasIcon: Equatable {
     var image: NSImage { get }
 }
 
-extension HasIcon {
+public extension HasIcon {
     
-    public var image: NSImage { NSImage(icon: icon)! }
+    var image: NSImage { NSImage(icon: icon)! }
 }

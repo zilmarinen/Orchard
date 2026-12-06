@@ -40,7 +40,7 @@ internal class WorldSidebarContainer: ContainerViewController {
     
     private lazy var focusZoneAction = NSMenuItem(type: .focusZone,
                                                   target: self,
-                                                  action: #selector(menuItem(_:)),)
+                                                  action: #selector(menuItem(_:)))
     
     // MARK: Menus
     
@@ -70,7 +70,7 @@ internal class WorldSidebarContainer: ContainerViewController {
         super.init()
     }
     
-    internal override func viewDidLoad() {
+    override internal func viewDidLoad() {
         
         super.viewDidLoad()
         
@@ -87,7 +87,7 @@ internal class WorldSidebarContainer: ContainerViewController {
         
         switch viewModel.selection {
             
-        case .region(let triangle):
+        case let .region(triangle):
             
             guard let intermediate = viewModel.region(intermediate: triangle) else { return }
             
@@ -101,7 +101,7 @@ internal class WorldSidebarContainer: ContainerViewController {
 extension WorldSidebarContainer {
     
     @objc
-    internal func menuItem(_ sender: NSMenuItem) {
+    func menuItem(_ sender: NSMenuItem) {
         
         switch sender {
             
@@ -146,11 +146,11 @@ extension WorldSidebarContainer: @preconcurrency OutlineViewControllerDelegate {
     
     internal var contents: [any TreeNode] { viewModel.contents }
     
-    internal func outlineViewController(_ controller: OutlineViewController,
+    internal func outlineViewController(_: OutlineViewController,
                                         viewForItem item: any TreeNode) -> NSTableRowView? {
         
         guard !item.isGroup else {
-        
+            
             let view = SidebarGroupView()
             
             view.text = item.displayName
@@ -167,9 +167,9 @@ extension WorldSidebarContainer: @preconcurrency OutlineViewControllerDelegate {
         return view
     }
     
-    internal func outlineViewController(_ controller: OutlineViewController,
+    internal func outlineViewController(_: OutlineViewController,
                                         didSelect item: any TreeNode,
-                                        atIndex index: Int) {
+                                        atIndex _: Int) {
         
         switch item {
             
@@ -185,7 +185,7 @@ extension WorldSidebarContainer: @preconcurrency OutlineViewControllerDelegate {
         }
     }
     
-    internal func outlineViewController(_ controller: OutlineViewController,
+    internal func outlineViewController(_: OutlineViewController,
                                         menuFor item: any TreeNode) -> NSMenu? {
         
         switch item {

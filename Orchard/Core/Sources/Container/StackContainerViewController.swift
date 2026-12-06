@@ -37,9 +37,11 @@ open class StackContainerViewController: NSViewController {
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
     
-    open override func viewDidLoad() {
+    override open func viewDidLoad() {
         
         super.viewDidLoad()
         
@@ -54,36 +56,36 @@ extension StackContainerViewController {
     public func insert(viewController: NSViewController,
                        at position: Position = .end) {
         
-        let insertionIndex: Int
-        
-        switch position {
+        let insertionIndex: Int = switch position {
             
-        case .start: insertionIndex = 0
-        case .end: insertionIndex = children.count
-        case .index(let index):
+        case .start: 0
             
-            insertionIndex = min(index, children.count)
+        case .end: children.count
             
-        case .after(let viewController):
+        case let .index(index):
+            
+            min(index, children.count)
+            
+        case let .after(viewController):
             
             if let vcIndex = index(of: viewController) {
                 
-                insertionIndex = vcIndex + 1
+                vcIndex + 1
                 
             } else {
                 
-                insertionIndex = children.count
+                children.count
             }
             
-        case .before(let viewController):
+        case let .before(viewController):
             
             if let vcIndex = index(of: viewController) {
                 
-                insertionIndex = vcIndex
+                vcIndex
                 
             } else {
                 
-                insertionIndex = children.count
+                children.count
             }
         }
         

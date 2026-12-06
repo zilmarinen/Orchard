@@ -19,12 +19,12 @@ public class WindowController: NSWindowController {
     private var presentingSplash: Bool { splashContainer != nil }
     private var presentingWorld: Bool { worldContainer != nil }
     
-    required public init?(coder: NSCoder) {
+    public required init?(coder: NSCoder) {
         
         super.init(coder: coder)
     }
     
-    public override func windowDidLoad() {
+    override public func windowDidLoad() {
         
         super.windowDidLoad()
         
@@ -65,7 +65,7 @@ extension WindowController {
     private func showWorld() {
         
         guard !presentingWorld,
-              let document = self.document as? Document else { return }
+              let document = document as? Document else { return }
         
         let triangle = document.regionIntermediates.first?.value.triangle ?? .zero
         
@@ -74,7 +74,7 @@ extension WindowController {
                                     delegate: self))
     }
     
-    private func showZone(triangle: Triangle) {
+    private func showZone(triangle _: Triangle) {
         
         //
     }
@@ -82,7 +82,7 @@ extension WindowController {
 
 extension WindowController: SplashContainerDelegate {
     
-    public func splashContainerDidFinish(_ container: SplashContainer) {
+    public func splashContainerDidFinish(_: SplashContainer) {
         
         guard document != nil else { fatalError("Invalid document") }
         
@@ -92,12 +92,12 @@ extension WindowController: SplashContainerDelegate {
 
 extension WindowController: WorldContainerDelegate {
     
-    public func worldContainer(_ container: WorldContainer,
+    public func worldContainer(_: WorldContainer,
                                didRequestEditingFor selection: Document.Selection) {
         
         switch selection {
             
-        case .zone(let triangle): showZone(triangle: triangle)
+        case let .zone(triangle): showZone(triangle: triangle)
         default: break
         }
     }

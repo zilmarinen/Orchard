@@ -18,8 +18,7 @@ internal protocol WorldEditorContainerDelegate: AnyObject {
                               didSelect selection: Document.Selection)
 }
 
-internal class WorldEditorContainer: NSViewController,
-                                     NSMenuDelegate {
+internal class WorldEditorContainer: NSViewController, NSMenuDelegate {
     
     private lazy var editorView = with(EditorView(.x2,
                                                   self)) {
@@ -41,34 +40,33 @@ internal class WorldEditorContainer: NSViewController,
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
     
-    internal override func viewDidLoad() {
+    override internal func viewDidLoad() {
         
         super.viewDidLoad()
         
         view.addSubview(editorView)
         
-        NSLayoutConstraint.activate([
-                    
-            editorView.topAnchor.constraint(equalTo: view.topAnchor),
-            editorView.leftAnchor.constraint(equalTo: view.leftAnchor),
-            editorView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            editorView.rightAnchor.constraint(equalTo: view.rightAnchor)
-        ])
+        NSLayoutConstraint.activate([editorView.topAnchor.constraint(equalTo: view.topAnchor),
+                                     editorView.leftAnchor.constraint(equalTo: view.leftAnchor),
+                                     editorView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                                     editorView.rightAnchor.constraint(equalTo: view.rightAnchor)])
         
         reload()
     }
     
     internal func reload() {
-     
+        
         viewModel.load()
         
         focus()
     }
     
     internal func focus() {
-     
+        
         //
     }
 }
