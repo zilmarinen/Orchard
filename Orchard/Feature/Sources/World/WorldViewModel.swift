@@ -15,6 +15,8 @@ import SpriteKit
 @MainActor
 internal class WorldViewModel {
     
+    private(set) var zoomLevel: ZoomLevel = .x2
+    
     private(set) var contents: [any TreeNode] = []
     
     private(set) var selection: Document.Selection = .none
