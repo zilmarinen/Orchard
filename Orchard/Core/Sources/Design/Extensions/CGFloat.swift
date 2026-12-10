@@ -17,5 +17,8 @@ public extension CGFloat {
     static let indentation = 8.0
     static let margin = 2.0
     static let padding = 8.0
-    static let spacing = 8.0
+    static let spacing = 4.0
+    
+    static let buttonSize = 24.0
+    static let labelSize = 24.0
 }

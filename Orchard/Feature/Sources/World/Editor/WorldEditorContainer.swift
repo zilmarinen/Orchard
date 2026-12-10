@@ -4,6 +4,7 @@
 //  Created by Zack Brown on 10/07/2025.
 //
 
+import Apiary
 import Alluvium
 import AppKit
 import Base
@@ -19,13 +20,38 @@ internal protocol WorldEditorContainerDelegate: AnyObject {
                               didSelect selection: Document.Selection)
 }
 
-internal class WorldEditorContainer: NSViewController, NSMenuDelegate {
+internal class WorldEditorContainer: NSViewController {
+    
+    // MARK: Editor
     
     private lazy var editorView = with(ProsceniumView(eventHandler: self)) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.scene.grid = .init(viewModel.zoomLevel.lattice)
+        $0.scene = scene
     }
+    
+    private lazy var cursorControl = with(CursorControl()) {
+        
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+    
+    private lazy var latticeButton = with(NSButton()) {
+        
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize,
+                                             weight: .regular)
+        $0.setButtonType(.momentaryPushIn)
+        $0.isBordered = false
+        $0.refusesFirstResponder = true
+        $0.target = self
+        $0.action = #selector(button(_:))
+        $0.image = .init(icon: .switch)
+        $0.imageScaling = .scaleProportionallyUpOrDown
+    }
+    
+    // MARK: Scene
+    
+    private lazy var scene = EditorScene(viewModel.zoomLevel.lattice)
     
     private let viewModel: WorldViewModel
     private weak var delegate: WorldEditorContainerDelegate?
@@ -51,11 +77,23 @@ internal class WorldEditorContainer: NSViewController, NSMenuDelegate {
         super.viewDidLoad()
         
         view.addSubview(editorView)
+        view.addSubview(cursorControl)
+        view.addSubview(latticeButton)
         
         NSLayoutConstraint.activate([editorView.topAnchor.constraint(equalTo: view.topAnchor),
                                      editorView.leftAnchor.constraint(equalTo: view.leftAnchor),
                                      editorView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-                                     editorView.rightAnchor.constraint(equalTo: view.rightAnchor)])
+                                     editorView.rightAnchor.constraint(equalTo: view.rightAnchor),
+                                     
+                                     cursorControl.bottomAnchor.constraint(equalTo: view.bottomAnchor,
+                                                                           constant: -.spacing),
+                                     cursorControl.rightAnchor.constraint(equalTo: latticeButton.leftAnchor,
+                                                                          constant: -.spacing),
+                                     
+                                     latticeButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
+                                     latticeButton.widthAnchor.constraint(equalToConstant: .buttonSize),
+                                     latticeButton.rightAnchor.constraint(equalTo: view.rightAnchor,
+                                                                          constant: -.spacing)])
         
         reload()
     }
@@ -71,6 +109,12 @@ internal class WorldEditorContainer: NSViewController, NSMenuDelegate {
         
         //
     }
+}
+
+internal extension WorldEditorContainer {
+    
+    @objc
+    func button(_: NSButton) {}
 }
 
 internal extension WorldEditorContainer {
@@ -101,32 +145,32 @@ internal extension WorldEditorContainer {
         
         super.mouseUp(with: event)
         
-//        let point = editorView.convert(event.locationInWindow,
-//                                       from: nil)
-//
-//        let hit = editorView.hit(point)
-//
-//        viewModel.scene.set(water: .ocean,
-//                            1,
-//                            for: hit.tile)
-//
-//        editorView.becomeDirty()
+        let point = editorView.convert(event.locationInWindow,
+                                       from: nil)
+
+        let hit = editorView.hit(point)
+        
+        scene.set(water: .ocean,
+                  1,
+                  for: hit.tile)
+
+        editorView.becomeDirty()
     }
     
     override func rightMouseUp(with event: NSEvent) {
         
         super.rightMouseUp(with: event)
         
-//        let point = editorView.convert(event.locationInWindow,
-//                                       from: nil)
-//
-//        let hit = editorView.hit(point)
-//
-//        viewModel.scene.set(surface: .boreal,
-//                            1,
-//                            for: hit.vertex)
-//
-//        editorView.becomeDirty()
+        let point = editorView.convert(event.locationInWindow,
+                                       from: nil)
+
+        let hit = editorView.hit(point)
+
+        scene.set(surface: .boreal,
+                  1,
+                  for: hit.vertex)
+
+        editorView.becomeDirty()
     }
     
     override func mouseDragged(with event: NSEvent) {
@@ -148,10 +192,10 @@ internal extension WorldEditorContainer {
         
         super.mouseMoved(with: event)
         
-//        let point = editorView.convert(event.locationInWindow,
-//                                       from: nil)
-//
-//        toolbarView.cursorControl.hit = editorView.hit(point)
+        let point = editorView.convert(event.locationInWindow,
+                                       from: nil)
+
+        cursorControl.hit = editorView.hit(point)
     }
     
     override func scrollWheel(with event: NSEvent) {
@@ -177,9 +221,9 @@ internal extension WorldEditorContainer {
 extension WorldEditorContainer: @MainActor ProsceniumViewEventHandler {
     
     internal func prosceniumView(didMoveFocus _: ProsceniumView,
-                                 from _: Triangle,
-                                 to _: Triangle) {
+                                 from previous: Triangle,
+                                 to focus: Triangle) {
         
-        //
+        print("prosceniumView didMoveFocus from \(previous.id) to \(focus.id)")
     }
 }
