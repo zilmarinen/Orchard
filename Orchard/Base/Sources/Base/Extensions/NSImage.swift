@@ -25,6 +25,7 @@ public extension NSImage {
         case slider = "slider.horizontal.3"
         case square
         case stairs
+        case `switch` = "switch.2"
         case rhombus
         case tree
         case triangle
