@@ -22,9 +22,31 @@ internal protocol WorldEditorContainerDelegate: AnyObject {
 
 internal class WorldEditorContainer: NSViewController {
     
+    // MARK: Gesture Recognisers
+    
+    private lazy var leftClickGestureRecognizer = with(NSClickGestureRecognizer()) {
+        
+        $0.target = self
+        $0.action = #selector(clickGestureRecognizer(_:))
+    }
+    
+    private lazy var rightClickGestureRecognizer = with(NSClickGestureRecognizer()) {
+        
+        $0.target = self
+        $0.action = #selector(clickGestureRecognizer(_:))
+        $0.buttonMask = 0x2 //RMB
+    }
+    
+    private lazy var panGestureRecognizer = with(NSPanGestureRecognizer()) {
+        
+        $0.target = self
+        $0.action = #selector(panGestureRecognizer(_:))
+        $0.buttonMask = 0x3
+    }
+    
     // MARK: Editor
     
-    private lazy var editorView = with(ProsceniumView(eventHandler: self)) {
+    private lazy var editorView = with(SceneView(eventHandler: self)) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.scene = scene
@@ -33,6 +55,7 @@ internal class WorldEditorContainer: NSViewController {
     private lazy var cursorControl = with(CursorControl()) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.refusesFirstResponder = true
     }
     
     private lazy var latticeButton = with(NSButton()) {
@@ -80,6 +103,10 @@ internal class WorldEditorContainer: NSViewController {
         view.addSubview(cursorControl)
         view.addSubview(latticeButton)
         
+        view.addGestureRecognizer(leftClickGestureRecognizer)
+        view.addGestureRecognizer(rightClickGestureRecognizer)
+        view.addGestureRecognizer(panGestureRecognizer)
+        
         NSLayoutConstraint.activate([editorView.topAnchor.constraint(equalTo: view.topAnchor),
                                      editorView.leftAnchor.constraint(equalTo: view.leftAnchor),
                                      editorView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -114,7 +141,66 @@ internal class WorldEditorContainer: NSViewController {
 internal extension WorldEditorContainer {
     
     @objc
-    func button(_: NSButton) {}
+    func button(_ sender: NSButton) {
+        
+        switch sender {
+            
+        case latticeButton:
+            
+            let viewController = EmptyViewController(text: "Orchard")
+            
+            present(viewController,
+                    asPopoverRelativeTo: sender.bounds,
+                    of: sender,
+                    preferredEdge: .minY,
+                    behavior: .transient)
+            
+        default: fatalError("Invalid button sender")
+        }
+    }
+    
+    @objc
+    func clickGestureRecognizer(_ sender: NSClickGestureRecognizer) {
+        
+        switch sender {
+            
+        case leftClickGestureRecognizer:
+            
+            let point = editorView.convert(sender.location(in: nil),
+                                           from: nil)
+            
+            let hit = editorView.hit(point)
+            
+            scene.set(surface: .boreal,
+                      (scene.sample(surface: hit.vertex)?.elevation ?? 0) + 1,
+                      for: hit.vertex)
+            
+            editorView.becomeDirty()
+            
+        case rightClickGestureRecognizer:
+            
+            print("RMB")
+            
+        default: fatalError("Invalid gesture recogniser")
+        }
+    }
+    
+    @objc
+    func panGestureRecognizer(_ sender: NSPanGestureRecognizer) {
+        
+        switch sender {
+            
+        case panGestureRecognizer:
+            
+            let translation = panGestureRecognizer.translation(in: view)
+            
+            sender.setTranslation(.zero, in: view)
+            
+            editorView.pan(camera: translation)
+            
+        default: fatalError("Invalid gesture recogniser")
+        }
+    }
 }
 
 internal extension WorldEditorContainer {
@@ -128,9 +214,9 @@ internal extension WorldEditorContainer {
         
         switch keyCode {
             
-        case .one: editorView.scene.grid = .init(4.0)
-        case .two: editorView.scene.grid = .init(8.0)
-        case .three: editorView.scene.grid = .init(16.0)
+        case .one: editorView.scene.grid = .init(ZoomLevel.x1.lattice)
+        case .two: editorView.scene.grid = .init(ZoomLevel.x2.lattice)
+        case .three: editorView.scene.grid = .init(ZoomLevel.x4.lattice)
         default:
             
             return super.keyDown(with: event)
@@ -140,53 +226,6 @@ internal extension WorldEditorContainer {
     }
     
     // MARK: Mouse / Trackpad Events
-    
-    override func mouseUp(with event: NSEvent) {
-        
-        super.mouseUp(with: event)
-        
-        let point = editorView.convert(event.locationInWindow,
-                                       from: nil)
-
-        let hit = editorView.hit(point)
-        
-        scene.set(water: .ocean,
-                  1,
-                  for: hit.tile)
-
-        editorView.becomeDirty()
-    }
-    
-    override func rightMouseUp(with event: NSEvent) {
-        
-        super.rightMouseUp(with: event)
-        
-        let point = editorView.convert(event.locationInWindow,
-                                       from: nil)
-
-        let hit = editorView.hit(point)
-
-        scene.set(surface: .boreal,
-                  1,
-                  for: hit.vertex)
-
-        editorView.becomeDirty()
-    }
-    
-    override func mouseDragged(with event: NSEvent) {
-        
-        super.mouseDragged(with: event)
-        
-        //
-    }
-    
-    override func rightMouseDragged(with event: NSEvent) {
-        
-        super.rightMouseDragged(with: event)
-        
-        editorView.pan(camera: .init(x: event.deltaX,
-                                     y: event.deltaY))
-    }
     
     override func mouseMoved(with event: NSEvent) {
         
@@ -218,12 +257,12 @@ internal extension WorldEditorContainer {
     }
 }
 
-extension WorldEditorContainer: @MainActor ProsceniumViewEventHandler {
+extension WorldEditorContainer: @MainActor SceneViewEventHandler {
     
-    internal func prosceniumView(didMoveFocus _: ProsceniumView,
-                                 from previous: Triangle,
-                                 to focus: Triangle) {
+    internal func sceneView(didMoveFocus _: SceneView,
+                            from previous: Triangle,
+                            to focus: Triangle) {
         
-        print("prosceniumView didMoveFocus from \(previous.id) to \(focus.id)")
+        print("sceneView didMoveFocus from \(previous.id) to \(focus.id)")
     }
 }
