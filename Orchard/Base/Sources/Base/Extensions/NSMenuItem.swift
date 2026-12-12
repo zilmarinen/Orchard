@@ -40,4 +40,19 @@ public extension NSMenuItem {
         self.target = target
         self.toolTip = type.id
     }
+    
+    convenience init(tool: Tool,
+                     target: AnyObject? = nil,
+                     action: Selector? = nil) {
+        
+        self.init(title: tool.id,
+                  action: action,
+                  keyEquivalent: "")
+        
+        self.target = target
+        self.toolTip = tool.id
+        self.image = tool.image
+        self.preferredImageVisibility = .visible
+        self.representedObject = tool
+    }
 }

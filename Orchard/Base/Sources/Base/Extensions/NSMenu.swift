@@ -14,12 +14,16 @@ public extension NSMenu {
         case editRegion
         case editZone
         
+        case tools
+        
         public var id: String {
             
             switch self {
                 
             case .editRegion: "Region"
             case .editZone: "Zone"
+                
+            case .tools: "Tools"
             }
         }
     }

@@ -1,10 +1,10 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.4
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
 
 let package = Package(name: "Feature",
-                      platforms: [.macOS(.v26)],
+                      platforms: [.macOS(.v27)],
                       products: [.library(name: "Splash",
                                           targets: ["Splash"]),
                                  .library(name: "World",

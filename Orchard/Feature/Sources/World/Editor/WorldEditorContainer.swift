@@ -28,20 +28,21 @@ internal class WorldEditorContainer: NSViewController {
         
         $0.target = self
         $0.action = #selector(clickGestureRecognizer(_:))
+        $0.buttonMask = ButtonMask.left.rawValue
     }
     
     private lazy var rightClickGestureRecognizer = with(NSClickGestureRecognizer()) {
         
         $0.target = self
         $0.action = #selector(clickGestureRecognizer(_:))
-        $0.buttonMask = 0x2 //RMB
+        $0.buttonMask = ButtonMask.right.rawValue
     }
     
     private lazy var panGestureRecognizer = with(NSPanGestureRecognizer()) {
         
         $0.target = self
         $0.action = #selector(panGestureRecognizer(_:))
-        $0.buttonMask = 0x3
+        $0.buttonMask = ButtonMask.both.rawValue
     }
     
     // MARK: Editor
@@ -50,6 +51,23 @@ internal class WorldEditorContainer: NSViewController {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.scene = scene
+    }
+    
+    private lazy var toolButton = with(NSButton()) {
+        
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize,
+                                             weight: .regular)
+        $0.setButtonType(.momentaryPushIn)
+        $0.isBordered = true
+        $0.refusesFirstResponder = true
+        $0.target = self
+        $0.action = #selector(button(_:))
+        $0.image = viewModel.tool.image
+        $0.title = viewModel.tool.id
+        $0.bezelColor = .systemBrown
+        $0.imageHugsTitle = true
+        $0.imagePosition = .imageLeading
     }
     
     private lazy var cursorControl = with(CursorControl()) {
@@ -100,6 +118,7 @@ internal class WorldEditorContainer: NSViewController {
         super.viewDidLoad()
         
         view.addSubview(editorView)
+        view.addSubview(toolButton)
         view.addSubview(cursorControl)
         view.addSubview(latticeButton)
         
@@ -111,6 +130,10 @@ internal class WorldEditorContainer: NSViewController {
                                      editorView.leftAnchor.constraint(equalTo: view.leftAnchor),
                                      editorView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
                                      editorView.rightAnchor.constraint(equalTo: view.rightAnchor),
+                                     
+                                     toolButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
+                                     toolButton.leftAnchor.constraint(equalTo: view.leftAnchor,
+                                                                      constant: .padding),
                                      
                                      cursorControl.bottomAnchor.constraint(equalTo: view.bottomAnchor,
                                                                            constant: -.spacing),
@@ -134,7 +157,15 @@ internal class WorldEditorContainer: NSViewController {
     
     internal func focus() {
         
-        //
+        switch viewModel.selection {
+            
+        case .region(let triangle):
+            
+            editorView.focus(triangle,
+                             .region)
+            
+        default: break
+        }
     }
 }
 
@@ -155,6 +186,15 @@ internal extension WorldEditorContainer {
                     preferredEdge: .minY,
                     behavior: .transient)
             
+        case toolButton:
+            
+            let toolsMenu = ToolMenu(viewModel.tool,
+                                     self)
+            
+            toolsMenu.popUp(positioning: toolsMenu.items.last,
+                            at: sender.bounds.origin,
+                            in: sender)
+            
         default: fatalError("Invalid button sender")
         }
     }
@@ -162,24 +202,30 @@ internal extension WorldEditorContainer {
     @objc
     func clickGestureRecognizer(_ sender: NSClickGestureRecognizer) {
         
+        let point = editorView.convert(sender.location(in: nil),
+                                       from: nil)
+        
+        let hit = editorView.hit(point)
+        
+        let sample = scene.sample(surface: hit.vertex)?.elevation ?? 0
+        
         switch sender {
             
         case leftClickGestureRecognizer:
             
-            let point = editorView.convert(sender.location(in: nil),
-                                           from: nil)
-            
-            let hit = editorView.hit(point)
-            
-            scene.set(surface: .boreal,
-                      (scene.sample(surface: hit.vertex)?.elevation ?? 0) + 1,
+            scene.set(surface: .chaparral,
+                      sample + 1,
                       for: hit.vertex)
             
             editorView.becomeDirty()
             
         case rightClickGestureRecognizer:
             
-            print("RMB")
+            scene.set(surface: .boreal,
+                      sample - 1,
+                      for: hit.vertex)
+            
+            editorView.becomeDirty()
             
         default: fatalError("Invalid gesture recogniser")
         }
@@ -254,6 +300,18 @@ internal extension WorldEditorContainer {
         
         editorView.pan(camera: .init(x: event.scrollingDeltaX,
                                      y: event.scrollingDeltaY))
+    }
+}
+
+extension WorldEditorContainer: @MainActor ToolMenuEventHandler {
+    
+    internal func toolMenu(_ menu: ToolMenu,
+                           didSelect tool: Tool) {
+        
+        viewModel.update(tool: tool)
+        
+        toolButton.image = viewModel.tool.image
+        toolButton.title = viewModel.tool.id
     }
 }
 

@@ -15,6 +15,8 @@ import SpriteKit
 @MainActor
 internal class WorldViewModel {
     
+    private(set) var tool: Tool = .surface
+    
     private(set) var zoomLevel: ZoomLevel = .x2
     
     private(set) var contents: [any TreeNode] = []
@@ -77,6 +79,13 @@ extension WorldViewModel {
         }
         
         selection = .region(triangle: region.triangle)
+    }
+    
+    // MARK: Tool
+    
+    func update(tool value: Tool) {
+        
+        tool = value
     }
     
     // MARK: Region Intermediate
