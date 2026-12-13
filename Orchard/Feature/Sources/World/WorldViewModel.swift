@@ -10,12 +10,12 @@ import Base
 import Deltille
 import Harvest
 import Silhouette
-import SpriteKit
+import ToolOptions
 
 @MainActor
 internal class WorldViewModel {
     
-    private(set) var tool: Tool = .surface
+    internal let toolOptions = ToolOptionsViewModel()
     
     private(set) var zoomLevel: ZoomLevel = .x2
     
@@ -62,6 +62,13 @@ extension WorldViewModel {
 
 extension WorldViewModel {
     
+    // MARK: Biome
+    
+    var biome: Biome {
+        
+        toolOptions.biome
+    }
+    
     // MARK: Selection
     
     func update(selection value: Document.Selection) {
@@ -83,9 +90,14 @@ extension WorldViewModel {
     
     // MARK: Tool
     
+    var tool: Tool {
+        
+        toolOptions.tool
+    }
+    
     func update(tool value: Tool) {
         
-        tool = value
+        toolOptions.update(tool: value)
     }
     
     // MARK: Region Intermediate

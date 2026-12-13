@@ -52,9 +52,9 @@ open class InspectorGroupView: NSView {
         set { textLabel.stringValue = newValue }
     }
     
-    override public init(frame frameRect: NSRect) {
+    override public init(frame: NSRect) {
         
-        super.init(frame: frameRect)
+        super.init(frame: frame)
         
         addSubview(textLabel)
         addSubview(groupView)
@@ -89,6 +89,7 @@ open class InspectorGroupView: NSView {
     
     @available(*, unavailable)
     public required init?(coder _: NSCoder) {
+        
         fatalError("init(coder:) has not been implemented")
     }
 }

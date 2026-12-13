@@ -43,6 +43,7 @@ public class WorldContainer: NSSplitViewController, @preconcurrency HasToolbar {
         
         $0.maximumThickness = .defaultSidebarThickness
         $0.minimumThickness = .defaultSidebarThickness
+        $0.isCollapsed = true
     }
     
     private let viewModel: WorldViewModel

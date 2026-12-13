@@ -13,6 +13,7 @@ import Deltille
 import Design
 import Harvest
 import Proscenium
+import ToolOptions
 
 internal protocol WorldEditorContainerDelegate: AnyObject {
     
@@ -65,9 +66,22 @@ internal class WorldEditorContainer: NSViewController {
         $0.action = #selector(button(_:))
         $0.image = viewModel.tool.image
         $0.title = viewModel.tool.id
-        $0.bezelColor = .systemBrown
+        $0.bezelColor = viewModel.tool.color
         $0.imageHugsTitle = true
         $0.imagePosition = .imageLeading
+    }
+    
+    private lazy var optionsButton = with(NSButton()) {
+        
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize,
+                                             weight: .regular)
+        $0.setButtonType(.momentaryPushIn)
+        $0.isBordered = true
+        $0.refusesFirstResponder = true
+        $0.target = self
+        $0.action = #selector(button(_:))
+        $0.image = .init(icon: .slider)
     }
     
     private lazy var cursorControl = with(CursorControl()) {
@@ -76,18 +90,17 @@ internal class WorldEditorContainer: NSViewController {
         $0.refusesFirstResponder = true
     }
     
-    private lazy var latticeButton = with(NSButton()) {
+    private lazy var viewButton = with(NSButton()) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize,
                                              weight: .regular)
         $0.setButtonType(.momentaryPushIn)
-        $0.isBordered = false
+        $0.isBordered = true
         $0.refusesFirstResponder = true
         $0.target = self
         $0.action = #selector(button(_:))
         $0.image = .init(icon: .switch)
-        $0.imageScaling = .scaleProportionallyUpOrDown
     }
     
     // MARK: Scene
@@ -119,8 +132,9 @@ internal class WorldEditorContainer: NSViewController {
         
         view.addSubview(editorView)
         view.addSubview(toolButton)
+        view.addSubview(optionsButton)
         view.addSubview(cursorControl)
-        view.addSubview(latticeButton)
+        view.addSubview(viewButton)
         
         view.addGestureRecognizer(leftClickGestureRecognizer)
         view.addGestureRecognizer(rightClickGestureRecognizer)
@@ -135,15 +149,19 @@ internal class WorldEditorContainer: NSViewController {
                                      toolButton.leftAnchor.constraint(equalTo: view.leftAnchor,
                                                                       constant: .padding),
                                      
+                                     optionsButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
+                                     optionsButton.leftAnchor.constraint(equalTo: toolButton.rightAnchor,
+                                                                         constant: .padding),
+                                     
                                      cursorControl.bottomAnchor.constraint(equalTo: view.bottomAnchor,
                                                                            constant: -.spacing),
-                                     cursorControl.rightAnchor.constraint(equalTo: latticeButton.leftAnchor,
+                                     cursorControl.rightAnchor.constraint(equalTo: viewButton.leftAnchor,
                                                                           constant: -.spacing),
                                      
-                                     latticeButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
-                                     latticeButton.widthAnchor.constraint(equalToConstant: .buttonSize),
-                                     latticeButton.rightAnchor.constraint(equalTo: view.rightAnchor,
-                                                                          constant: -.spacing)])
+                                     viewButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
+                                     viewButton.widthAnchor.constraint(equalToConstant: .buttonSize),
+                                     viewButton.rightAnchor.constraint(equalTo: view.rightAnchor,
+                                                                       constant: -.padding)])
         
         reload()
     }
@@ -169,14 +187,14 @@ internal class WorldEditorContainer: NSViewController {
     }
 }
 
-internal extension WorldEditorContainer {
+private extension WorldEditorContainer {
     
     @objc
     func button(_ sender: NSButton) {
         
         switch sender {
             
-        case latticeButton:
+        case viewButton:
             
             let viewController = EmptyViewController(text: "Orchard")
             
@@ -188,12 +206,11 @@ internal extension WorldEditorContainer {
             
         case toolButton:
             
-            let toolsMenu = ToolMenu(viewModel.tool,
-                                     self)
+            presentToolMenu(from: sender)
             
-            toolsMenu.popUp(positioning: toolsMenu.items.last,
-                            at: sender.bounds.origin,
-                            in: sender)
+        case optionsButton:
+            
+            presentToolOptions(from: sender)
             
         default: fatalError("Invalid button sender")
         }
@@ -207,25 +224,15 @@ internal extension WorldEditorContainer {
         
         let hit = editorView.hit(point)
         
-        let sample = scene.sample(surface: hit.vertex)?.elevation ?? 0
-        
         switch sender {
             
         case leftClickGestureRecognizer:
             
-            scene.set(surface: .chaparral,
-                      sample + 1,
-                      for: hit.vertex)
-            
-            editorView.becomeDirty()
+            handle(leftClick: hit)
             
         case rightClickGestureRecognizer:
             
-            scene.set(surface: .boreal,
-                      sample - 1,
-                      for: hit.vertex)
-            
-            editorView.becomeDirty()
+            handle(rightClick: hit)
             
         default: fatalError("Invalid gesture recogniser")
         }
@@ -240,12 +247,90 @@ internal extension WorldEditorContainer {
             
             let translation = panGestureRecognizer.translation(in: view)
             
-            sender.setTranslation(.zero, in: view)
+            sender.setTranslation(.zero,
+                                  in: view)
             
             editorView.pan(camera: translation)
             
         default: fatalError("Invalid gesture recogniser")
         }
+    }
+    
+    func presentToolMenu(from sender: NSView) {
+        
+        let toolsMenu = ToolMenu(viewModel.tool,
+                                 self)
+        
+        toolsMenu.popUp(positioning: toolsMenu.items.last,
+                        at: sender.bounds.origin,
+                        in: sender)
+    }
+    
+    func presentToolOptions(from sender: NSView) {
+        
+        let container = ToolOptionsContainer(viewModel: viewModel.toolOptions)
+
+        present(container,
+                asPopoverRelativeTo: sender.bounds,
+                of: sender,
+                preferredEdge: .minY,
+                behavior: .transient)
+    }
+    
+    func handle(leftClick hit: Hit) {
+        
+        switch viewModel.tool {
+            
+        case .foliage:
+            
+            break
+            
+        case .surface:
+            
+            let sample = scene.sample(surface: hit.vertex)?.elevation ?? 0
+            
+            scene.set(surface: viewModel.biome,
+                      sample + 1,
+                      for: hit.vertex)
+            
+        case .water:
+            
+            let sample = scene.sample(water: hit.tile)?.elevation ?? 0
+            
+            scene.set(water: .ocean,
+                      sample + 1,
+                      for: hit.tile)
+        }
+        
+        editorView.becomeDirty()
+    }
+    
+    func handle(rightClick hit: Hit) {
+        
+        switch viewModel.tool {
+            
+        case .foliage:
+            
+            break
+            
+        case .surface:
+            
+            let sample = scene.sample(surface: hit.vertex)?.elevation ?? 0
+            
+            scene.set(surface: viewModel.biome,
+                      sample - 1,
+                      for: hit.vertex)
+            
+        case .water:
+            
+            let sample = scene.sample(water: hit.tile)?.elevation ?? 0
+            
+            scene.set(water: .ocean,
+                      sample - 1,
+                      for: hit.tile)
+        }
+        
+        editorView.becomeDirty()
     }
 }
 
@@ -312,6 +397,7 @@ extension WorldEditorContainer: @MainActor ToolMenuEventHandler {
         
         toolButton.image = viewModel.tool.image
         toolButton.title = viewModel.tool.id
+        toolButton.bezelColor = viewModel.tool.color
     }
 }
 

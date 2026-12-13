@@ -19,6 +19,7 @@ public extension NSImage {
         case hexagon
         case footprint = "grid"
         case mountain = "mountain.2"
+        case paintbrush = "paintbrush.pointed"
         case path = "point.topleft.down.to.point.bottomright.curvepath"
         case pin = "mappin.and.ellipse"
         case ruler

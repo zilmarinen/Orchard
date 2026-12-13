@@ -1,5 +1,5 @@
 {
-  "originHash" : "da4fad84306d3e925a7a50b56497a237ee141f2159eabbabee3f70a85c048a35",
+  "originHash" : "35dd2490b8f4a68f43e5ee2bad1ec520e63ede3792f7a5d5b70b57339f0d3fef",
   "pins" : [
     {
       "identity" : "euclid",
@@ -8,6 +8,15 @@
       "state" : {
         "branch" : "main",
         "revision" : "0409eab36ce4e726e5c66f8885500fb97b030994"
+      }
+    },
+    {
+      "identity" : "nscolor-crayola",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/zilmarinen/NSColor-Crayola.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "bad5bab8468682511ec93f2d56963477ef0545e9"
       }
     },
     {

@@ -31,9 +31,12 @@ public class ToolMenu: NSMenu {
             
             guard tool != selectedTool else { continue }
             
-            addItem(.init(tool: tool,
-                          target: self,
-                          action: #selector(menuItem(_:))))
+            
+            let item = NSMenuItem(tool: tool,
+                                  target: self,
+                                  action: #selector(menuItem(_:)))
+            
+            addItem(item)
         }
         
         addItem(.separator())

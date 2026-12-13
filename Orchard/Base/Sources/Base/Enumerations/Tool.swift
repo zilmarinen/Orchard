@@ -25,6 +25,18 @@ public enum Tool: CaseIterable, Identifiable {
         }
     }
     
+    public var color: NSColor {
+        
+        switch self {
+            
+        case .foliage: .systemGreen
+        
+        case .surface: .systemBrown
+        
+        case .water: .systemBlue
+        }
+    }
+    
     public var image: NSImage? {
         
         switch self {
