@@ -46,13 +46,7 @@ internal class WorldEditorContainer: NSViewController {
         $0.buttonMask = ButtonMask.both.rawValue
     }
     
-    // MARK: Editor
-    
-    private lazy var editorView = with(SceneView(eventHandler: self)) {
-        
-        $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.scene = sceneManager.scene
-    }
+    // MARK: Controls
     
     private lazy var toolButton = with(NSButton()) {
         
@@ -107,6 +101,7 @@ internal class WorldEditorContainer: NSViewController {
     
     private lazy var sceneManager = SceneManager(viewModel.zoomLevel.lattice,
                                                  viewModel.document.undoManager,
+                                                 self,
                                                  self)
     
     private let viewModel: WorldViewModel
@@ -132,7 +127,7 @@ internal class WorldEditorContainer: NSViewController {
         
         super.viewDidLoad()
         
-        view.addSubview(editorView)
+        view.addSubview(sceneManager.view)
         view.addSubview(toolButton)
         view.addSubview(optionsButton)
         view.addSubview(cursorControl)
@@ -142,10 +137,10 @@ internal class WorldEditorContainer: NSViewController {
         view.addGestureRecognizer(rightClickGestureRecognizer)
         view.addGestureRecognizer(panGestureRecognizer)
         
-        NSLayoutConstraint.activate([editorView.topAnchor.constraint(equalTo: view.topAnchor),
-                                     editorView.leftAnchor.constraint(equalTo: view.leftAnchor),
-                                     editorView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-                                     editorView.rightAnchor.constraint(equalTo: view.rightAnchor),
+        NSLayoutConstraint.activate([sceneManager.view.topAnchor.constraint(equalTo: view.topAnchor),
+                                     sceneManager.view.leftAnchor.constraint(equalTo: view.leftAnchor),
+                                     sceneManager.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                                     sceneManager.view.rightAnchor.constraint(equalTo: view.rightAnchor),
                                      
                                      toolButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
                                      toolButton.leftAnchor.constraint(equalTo: view.leftAnchor,
@@ -170,9 +165,7 @@ internal class WorldEditorContainer: NSViewController {
     
     internal func reload() {
         
-        viewModel.load()
-        
-        focus()
+        sceneManager.reload()
     }
     
     internal func focus() {
@@ -181,10 +174,12 @@ internal class WorldEditorContainer: NSViewController {
             
         case .region(let triangle):
             
-            editorView.focus(triangle,
-                             .region)
+            sceneManager.focus(triangle,
+                               .region)
             
-        default: break
+        case .none: break
+            
+        default: fatalError("Invalid selection")
         }
     }
 }
@@ -221,10 +216,10 @@ private extension WorldEditorContainer {
     @objc
     func clickGestureRecognizer(_ sender: NSClickGestureRecognizer) {
         
-        let point = editorView.convert(sender.location(in: nil),
-                                       from: nil)
+        let point = sceneManager.view.convert(sender.location(in: nil),
+                                              from: nil)
         
-        let hit = editorView.hit(point)
+        let hit = sceneManager.view.hit(point)
         
         switch sender {
             
@@ -252,7 +247,7 @@ private extension WorldEditorContainer {
             sender.setTranslation(.zero,
                                   in: view)
             
-            editorView.pan(camera: translation)
+            sceneManager.view.pan(camera: translation)
             
         default: fatalError("Invalid gesture recogniser")
         }
@@ -343,15 +338,15 @@ internal extension WorldEditorContainer {
         
         switch keyCode {
             
-        case .one: editorView.scene.grid = .init(ZoomLevel.x1.lattice)
-        case .two: editorView.scene.grid = .init(ZoomLevel.x2.lattice)
-        case .three: editorView.scene.grid = .init(ZoomLevel.x4.lattice)
+        case .one: sceneManager.view.scene.grid = .init(ZoomLevel.x1.lattice)
+        case .two: sceneManager.view.scene.grid = .init(ZoomLevel.x2.lattice)
+        case .three: sceneManager.view.scene.grid = .init(ZoomLevel.x4.lattice)
         default:
             
             return super.keyDown(with: event)
         }
         
-        editorView.becomeDirty()
+        sceneManager.view.becomeDirty()
     }
     
     // MARK: Mouse / Trackpad Events
@@ -360,10 +355,10 @@ internal extension WorldEditorContainer {
         
         super.mouseMoved(with: event)
         
-        let point = editorView.convert(event.locationInWindow,
+        let point = sceneManager.view.convert(event.locationInWindow,
                                        from: nil)
 
-        cursorControl.hit = editorView.hit(point)
+        cursorControl.hit = sceneManager.view.hit(point)
     }
     
     override func scrollWheel(with event: NSEvent) {
@@ -377,12 +372,29 @@ internal extension WorldEditorContainer {
             
             let alternate = event.modifierFlags.contains(.shift)
             
-            return editorView.pan(camera: .init(x: alternate ? 0.0 : event.scrollingDeltaX,
-                                                y: alternate ? event.scrollingDeltaX : 0.0))
+            return sceneManager.view.pan(camera: .init(x: alternate ? 0.0 : event.scrollingDeltaX,
+                                                       y: alternate ? event.scrollingDeltaX : 0.0))
         }
         
-        editorView.pan(camera: .init(x: event.scrollingDeltaX,
-                                     y: event.scrollingDeltaY))
+        sceneManager.view.pan(camera: .init(x: event.scrollingDeltaX,
+                                            y: event.scrollingDeltaY))
+    }
+}
+
+extension WorldEditorContainer: @MainActor SceneManagerDataSource {
+    
+    internal func sceneManager(_ manager: SceneManager,
+                               regionFor tile: Triangle) -> Region? {
+        
+        do {
+            
+            return try viewModel.region(for: tile)
+        }
+        catch {
+            
+            print("Error loading \(tile.id): \(error)")
+            return nil
+        }
     }
 }
 
@@ -391,27 +403,25 @@ extension WorldEditorContainer: @MainActor SceneManagerDelegate {
     internal func sceneManager(_ manager: SceneManager,
                                didApply command: EditorCommand) {
         
-        viewModel.document.updateChangeCount(.changeDone)
+        if let region = sceneManager.scene.region(for: sceneManager.focus) {
+            
+            do {
+                
+                try viewModel.save(region: region)
+            }
+            catch {
+                
+                print("Error saving region: \(error)")
+            }
+        }
         
-        editorView.becomeDirty()
+        viewModel.document.updateChangeCount(.changeDone)
     }
     
     internal func sceneManager(_ manager: SceneManager,
                                didUndo command: EditorCommand) {
         
         viewModel.document.updateChangeCount(.changeUndone)
-        
-        editorView.becomeDirty()
-    }
-}
-
-extension WorldEditorContainer: @MainActor SceneViewEventHandler {
-    
-    internal func sceneView(didMoveFocus _: SceneView,
-                            from previous: Triangle,
-                            to focus: Triangle) {
-        
-        print("sceneView didMoveFocus from \(previous.id) to \(focus.id)")
     }
 }
 

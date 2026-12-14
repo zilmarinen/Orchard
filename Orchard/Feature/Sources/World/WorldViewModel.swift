@@ -43,11 +43,6 @@ internal class WorldViewModel {
 
 extension WorldViewModel {
     
-    func load() {
-        
-        // TODO:
-    }
-    
     func reload() {
         
         let regions = OutlineViewNode(displayName: "Regions",
