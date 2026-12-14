@@ -69,6 +69,13 @@ extension WorldViewModel {
         toolOptions.biome
     }
     
+    // MARK: Fluid
+    
+    var fluid: Fluid {
+        
+        toolOptions.fluid
+    }
+    
     // MARK: Selection
     
     func update(selection value: Document.Selection) {

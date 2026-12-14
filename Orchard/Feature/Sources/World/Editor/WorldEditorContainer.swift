@@ -51,7 +51,7 @@ internal class WorldEditorContainer: NSViewController {
     private lazy var editorView = with(SceneView(eventHandler: self)) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.scene = scene
+        $0.scene = sceneManager.scene
     }
     
     private lazy var toolButton = with(NSButton()) {
@@ -103,9 +103,11 @@ internal class WorldEditorContainer: NSViewController {
         $0.image = .init(icon: .switch)
     }
     
-    // MARK: Scene
+    // MARK: Scene Manager
     
-    private lazy var scene = EditorScene(viewModel.zoomLevel.lattice)
+    private lazy var sceneManager = SceneManager(viewModel.zoomLevel.lattice,
+                                                 viewModel.document.undoManager,
+                                                 self)
     
     private let viewModel: WorldViewModel
     private weak var delegate: WorldEditorContainerDelegate?
@@ -287,22 +289,20 @@ private extension WorldEditorContainer {
             
         case .surface:
             
-            let sample = scene.sample(surface: hit.vertex)?.elevation ?? 0
+            let sample = sceneManager.sample(surface: hit.vertex)?.elevation ?? 0
             
-            scene.set(surface: viewModel.biome,
-                      sample + 1,
-                      for: hit.vertex)
+            sceneManager.set(surface: viewModel.biome,
+                             sample + 1,
+                             for: hit.vertex)
             
         case .water:
             
-            let sample = scene.sample(water: hit.tile)?.elevation ?? 0
+            let sample = sceneManager.sample(water: hit.tile)?.elevation ?? 0
             
-            scene.set(water: .ocean,
-                      sample + 1,
-                      for: hit.tile)
+            sceneManager.set(water: viewModel.fluid,
+                             sample + 1,
+                             for: hit.tile)
         }
-        
-        editorView.becomeDirty()
     }
     
     func handle(rightClick hit: Hit) {
@@ -315,22 +315,20 @@ private extension WorldEditorContainer {
             
         case .surface:
             
-            let sample = scene.sample(surface: hit.vertex)?.elevation ?? 0
+            let sample = sceneManager.sample(surface: hit.vertex)?.elevation ?? 0
             
-            scene.set(surface: viewModel.biome,
-                      sample - 1,
-                      for: hit.vertex)
+            sceneManager.set(surface: viewModel.biome,
+                             sample - 1,
+                             for: hit.vertex)
             
         case .water:
             
-            let sample = scene.sample(water: hit.tile)?.elevation ?? 0
+            let sample = sceneManager.sample(water: hit.tile)?.elevation ?? 0
             
-            scene.set(water: .ocean,
-                      sample - 1,
-                      for: hit.tile)
+            sceneManager.set(water: viewModel.fluid,
+                             sample - 1,
+                             for: hit.tile)
         }
-        
-        editorView.becomeDirty()
     }
 }
 
@@ -388,16 +386,22 @@ internal extension WorldEditorContainer {
     }
 }
 
-extension WorldEditorContainer: @MainActor ToolMenuEventHandler {
+extension WorldEditorContainer: @MainActor SceneManagerDelegate {
     
-    internal func toolMenu(_ menu: ToolMenu,
-                           didSelect tool: Tool) {
+    internal func sceneManager(_ manager: SceneManager,
+                               didApply command: EditorCommand) {
         
-        viewModel.update(tool: tool)
+        viewModel.document.updateChangeCount(.changeDone)
         
-        toolButton.image = viewModel.tool.image
-        toolButton.title = viewModel.tool.id
-        toolButton.bezelColor = viewModel.tool.color
+        editorView.becomeDirty()
+    }
+    
+    internal func sceneManager(_ manager: SceneManager,
+                               didUndo command: EditorCommand) {
+        
+        viewModel.document.updateChangeCount(.changeUndone)
+        
+        editorView.becomeDirty()
     }
 }
 
@@ -408,5 +412,18 @@ extension WorldEditorContainer: @MainActor SceneViewEventHandler {
                             to focus: Triangle) {
         
         print("sceneView didMoveFocus from \(previous.id) to \(focus.id)")
+    }
+}
+
+extension WorldEditorContainer: @MainActor ToolMenuEventHandler {
+    
+    internal func toolMenu(_ menu: ToolMenu,
+                           didSelect tool: Tool) {
+        
+        viewModel.update(tool: tool)
+        
+        toolButton.image = viewModel.tool.image
+        toolButton.title = viewModel.tool.id
+        toolButton.bezelColor = viewModel.tool.color
     }
 }

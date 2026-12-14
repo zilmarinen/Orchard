@@ -16,6 +16,7 @@ public class ToolOptionsViewModel {
     private(set) public var tool: Tool = .surface
     
     private(set) public var biome: Biome = .deciduous
+    private(set) public var fluid: Fluid = .ocean
     
     public init() {
         
