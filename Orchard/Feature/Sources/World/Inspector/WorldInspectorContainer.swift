@@ -9,7 +9,7 @@ import Base
 import Container
 import Design
 
-internal protocol WorldInspectorContainerDelegate: AnyObject {
+internal protocol WorldInspectorContainerDelegate: NSViewController {
     
     func worldInspectorContainer(_ container: WorldInspectorContainer,
                                  didRequestDeletionFor selection: Document.Selection)
@@ -25,10 +25,10 @@ internal class WorldInspectorContainer: ContainerViewController {
     
     private let emptyViewController = EmptyViewController.noSelection
     
-    private let viewModel: WorldViewModel
+    private let viewModel: ViewModel
     private weak var delegate: WorldInspectorContainerDelegate?
     
-    internal init(viewModel: WorldViewModel,
+    internal init(viewModel: ViewModel,
                   delegate: WorldInspectorContainerDelegate) {
         
         self.viewModel = viewModel

@@ -4,47 +4,24 @@
 //  Created by Zack Brown on 10/07/2025.
 //
 
-import Apiary
 import Alluvium
 import AppKit
 import Base
 import Container
 import Deltille
 import Design
+import Editor
 import Harvest
 import Proscenium
 import ToolOptions
 
-internal protocol WorldEditorContainerDelegate: AnyObject {
+internal protocol WorldEditorContainerDelegate: NSViewController {
     
     func worldEditorContainer(_ container: WorldEditorContainer,
                               didSelect selection: Document.Selection)
 }
 
-internal class WorldEditorContainer: NSViewController {
-    
-    // MARK: Gesture Recognisers
-    
-    private lazy var leftClickGestureRecognizer = with(NSClickGestureRecognizer()) {
-        
-        $0.target = self
-        $0.action = #selector(clickGestureRecognizer(_:))
-        $0.buttonMask = ButtonMask.left.rawValue
-    }
-    
-    private lazy var rightClickGestureRecognizer = with(NSClickGestureRecognizer()) {
-        
-        $0.target = self
-        $0.action = #selector(clickGestureRecognizer(_:))
-        $0.buttonMask = ButtonMask.right.rawValue
-    }
-    
-    private lazy var panGestureRecognizer = with(NSPanGestureRecognizer()) {
-        
-        $0.target = self
-        $0.action = #selector(panGestureRecognizer(_:))
-        $0.buttonMask = ButtonMask.both.rawValue
-    }
+internal class WorldEditorContainer: ContainerViewController {
     
     // MARK: Controls
     
@@ -97,24 +74,24 @@ internal class WorldEditorContainer: NSViewController {
         $0.image = .init(icon: .switch)
     }
     
-    // MARK: Scene Manager
+    // MARK: Editor
     
-    private lazy var sceneManager = SceneManager(viewModel.zoomLevel.lattice,
-                                                 viewModel.document.undoManager,
-                                                 self,
-                                                 self)
+    private lazy var editorContainer = EditorContainer(document: viewModel.document,
+                                                       dataSource: self,
+                                                       delegate: self)
     
-    private let viewModel: WorldViewModel
+    private let viewModel: ViewModel
     private weak var delegate: WorldEditorContainerDelegate?
     
-    internal init(viewModel: WorldViewModel,
+    internal init(viewModel: ViewModel,
                   delegate: WorldEditorContainerDelegate) {
         
         self.viewModel = viewModel
         self.delegate = delegate
         
-        super.init(nibName: nil,
-                   bundle: nil)
+        super.init()
+        
+        set(content: editorContainer)
     }
     
     @available(*, unavailable)
@@ -127,22 +104,12 @@ internal class WorldEditorContainer: NSViewController {
         
         super.viewDidLoad()
         
-        view.addSubview(sceneManager.view)
         view.addSubview(toolButton)
         view.addSubview(optionsButton)
         view.addSubview(cursorControl)
         view.addSubview(viewButton)
         
-        view.addGestureRecognizer(leftClickGestureRecognizer)
-        view.addGestureRecognizer(rightClickGestureRecognizer)
-        view.addGestureRecognizer(panGestureRecognizer)
-        
-        NSLayoutConstraint.activate([sceneManager.view.topAnchor.constraint(equalTo: view.topAnchor),
-                                     sceneManager.view.leftAnchor.constraint(equalTo: view.leftAnchor),
-                                     sceneManager.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-                                     sceneManager.view.rightAnchor.constraint(equalTo: view.rightAnchor),
-                                     
-                                     toolButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
+        NSLayoutConstraint.activate([toolButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
                                      toolButton.leftAnchor.constraint(equalTo: view.leftAnchor,
                                                                       constant: .padding),
                                      
@@ -165,7 +132,7 @@ internal class WorldEditorContainer: NSViewController {
     
     internal func reload() {
         
-        sceneManager.reload()
+        editorContainer.reload()
     }
     
     internal func focus() {
@@ -174,8 +141,8 @@ internal class WorldEditorContainer: NSViewController {
             
         case .region(let triangle):
             
-            sceneManager.focus(triangle,
-                               .region)
+            editorContainer.focus(triangle,
+                                  .region)
             
         case .none: break
             
@@ -213,46 +180,6 @@ private extension WorldEditorContainer {
         }
     }
     
-    @objc
-    func clickGestureRecognizer(_ sender: NSClickGestureRecognizer) {
-        
-        let point = sceneManager.view.convert(sender.location(in: nil),
-                                              from: nil)
-        
-        let hit = sceneManager.view.hit(point)
-        
-        switch sender {
-            
-        case leftClickGestureRecognizer:
-            
-            handle(leftClick: hit)
-            
-        case rightClickGestureRecognizer:
-            
-            handle(rightClick: hit)
-            
-        default: fatalError("Invalid gesture recogniser")
-        }
-    }
-    
-    @objc
-    func panGestureRecognizer(_ sender: NSPanGestureRecognizer) {
-        
-        switch sender {
-            
-        case panGestureRecognizer:
-            
-            let translation = panGestureRecognizer.translation(in: view)
-            
-            sender.setTranslation(.zero,
-                                  in: view)
-            
-            sceneManager.view.pan(camera: translation)
-            
-        default: fatalError("Invalid gesture recogniser")
-        }
-    }
-    
     func presentToolMenu(from sender: NSView) {
         
         let toolsMenu = ToolMenu(viewModel.tool,
@@ -273,155 +200,67 @@ private extension WorldEditorContainer {
                 preferredEdge: .minY,
                 behavior: .transient)
     }
+}
+
+//extension WorldEditorContainer: @MainActor SceneManagerDataSource {
+//    
+//    internal func sceneManager(_ manager: SceneManager,
+//                               regionFor tile: Triangle) -> Region? {
+//        
+//        do {
+//            
+//            return try viewModel.region(for: tile)
+//        }
+//        catch {
+//            
+//            print("Error loading \(tile.id): \(error)")
+//            return nil
+//        }
+//    }
+//}
+//
+//extension WorldEditorContainer: @MainActor SceneManagerDelegate {
+//    
+//    internal func sceneManager(_ manager: SceneManager,
+//                               didApply command: EditorCommand) {
+//        
+//        if let region = sceneManager.scene.region(for: sceneManager.focus) {
+//            
+//            do {
+//                
+//                try viewModel.save(region: region)
+//            }
+//            catch {
+//                
+//                print("Error saving region: \(error)")
+//            }
+//        }
+//        
+//        viewModel.document.updateChangeCount(.changeDone)
+//    }
+//    
+//    internal func sceneManager(_ manager: SceneManager,
+//                               didUndo command: EditorCommand) {
+//        
+//        viewModel.document.updateChangeCount(.changeUndone)
+//    }
+//}
+
+extension WorldEditorContainer: EditorContainerDataSource {
     
-    func handle(leftClick hit: Hit) {
+    internal func editorContainer(_ container: EditorContainer,
+                                  regionFor tile: Triangle) -> Region? {
         
-        switch viewModel.tool {
-            
-        case .foliage:
-            
-            break
-            
-        case .surface:
-            
-            let sample = sceneManager.sample(surface: hit.vertex)?.elevation ?? 0
-            
-            sceneManager.set(surface: viewModel.biome,
-                             sample + 1,
-                             for: hit.vertex)
-            
-        case .water:
-            
-            let sample = sceneManager.sample(water: hit.tile)?.elevation ?? 0
-            
-            sceneManager.set(water: viewModel.fluid,
-                             sample + 1,
-                             for: hit.tile)
-        }
-    }
-    
-    func handle(rightClick hit: Hit) {
-        
-        switch viewModel.tool {
-            
-        case .foliage:
-            
-            break
-            
-        case .surface:
-            
-            let sample = sceneManager.sample(surface: hit.vertex)?.elevation ?? 0
-            
-            sceneManager.set(surface: viewModel.biome,
-                             sample - 1,
-                             for: hit.vertex)
-            
-        case .water:
-            
-            let sample = sceneManager.sample(water: hit.tile)?.elevation ?? 0
-            
-            sceneManager.set(water: viewModel.fluid,
-                             sample - 1,
-                             for: hit.tile)
-        }
+        try? viewModel.region(for: tile)
     }
 }
 
-internal extension WorldEditorContainer {
+extension WorldEditorContainer: EditorContainerDelegate {
     
-    // MARK: Keyboard Events
-    
-    override func keyDown(with event: NSEvent) {
+    internal func editorContainer(_ container: EditorContainer,
+                                  mouseMoved hit: Hit) {
         
-        guard !event.isARepeat,
-              let keyCode = KeyCode(rawValue: event.keyCode) else { return }
-        
-        switch keyCode {
-            
-        case .one: sceneManager.view.scene.grid = .init(ZoomLevel.x1.lattice)
-        case .two: sceneManager.view.scene.grid = .init(ZoomLevel.x2.lattice)
-        case .three: sceneManager.view.scene.grid = .init(ZoomLevel.x4.lattice)
-        default:
-            
-            return super.keyDown(with: event)
-        }
-        
-        sceneManager.view.becomeDirty()
-    }
-    
-    // MARK: Mouse / Trackpad Events
-    
-    override func mouseMoved(with event: NSEvent) {
-        
-        super.mouseMoved(with: event)
-        
-        let point = sceneManager.view.convert(event.locationInWindow,
-                                       from: nil)
-
-        cursorControl.hit = sceneManager.view.hit(point)
-    }
-    
-    override func scrollWheel(with event: NSEvent) {
-        
-        super.scrollWheel(with: event)
-        
-        guard event.hasPreciseScrollingDeltas,
-              event.phase != [] || event.momentumPhase != [] else {
-            
-            guard abs(event.scrollingDeltaX) > 0.0 else { return }
-            
-            let alternate = event.modifierFlags.contains(.shift)
-            
-            return sceneManager.view.pan(camera: .init(x: alternate ? 0.0 : event.scrollingDeltaX,
-                                                       y: alternate ? event.scrollingDeltaX : 0.0))
-        }
-        
-        sceneManager.view.pan(camera: .init(x: event.scrollingDeltaX,
-                                            y: event.scrollingDeltaY))
-    }
-}
-
-extension WorldEditorContainer: @MainActor SceneManagerDataSource {
-    
-    internal func sceneManager(_ manager: SceneManager,
-                               regionFor tile: Triangle) -> Region? {
-        
-        do {
-            
-            return try viewModel.region(for: tile)
-        }
-        catch {
-            
-            print("Error loading \(tile.id): \(error)")
-            return nil
-        }
-    }
-}
-
-extension WorldEditorContainer: @MainActor SceneManagerDelegate {
-    
-    internal func sceneManager(_ manager: SceneManager,
-                               didApply command: EditorCommand) {
-        
-        if let region = sceneManager.scene.region(for: sceneManager.focus) {
-            
-            do {
-                
-                try viewModel.save(region: region)
-            }
-            catch {
-                
-                print("Error saving region: \(error)")
-            }
-        }
-        
-        viewModel.document.updateChangeCount(.changeDone)
-    }
-    
-    internal func sceneManager(_ manager: SceneManager,
-                               didUndo command: EditorCommand) {
-        
-        viewModel.document.updateChangeCount(.changeUndone)
+        cursorControl.hit = hit
     }
 }
 

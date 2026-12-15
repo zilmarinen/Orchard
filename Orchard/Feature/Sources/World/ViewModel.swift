@@ -1,5 +1,5 @@
 //
-//  WorldViewModel.swift
+//  ViewModel.swift
 //
 //  Created by Zack Brown on 24/07/2025.
 //
@@ -13,11 +13,9 @@ import Silhouette
 import ToolOptions
 
 @MainActor
-internal class WorldViewModel {
+internal class ViewModel {
     
     internal let toolOptions = ToolOptionsViewModel()
-    
-    private(set) var zoomLevel: ZoomLevel = .x2
     
     private(set) var contents: [any TreeNode] = []
     
@@ -41,7 +39,7 @@ internal class WorldViewModel {
     }
 }
 
-extension WorldViewModel {
+extension ViewModel {
     
     func reload() {
         
@@ -55,7 +53,7 @@ extension WorldViewModel {
     }
 }
 
-extension WorldViewModel {
+extension ViewModel {
     
     // MARK: Biome
     

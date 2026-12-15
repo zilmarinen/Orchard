@@ -13,7 +13,7 @@ import Design
 import Harvest
 import Silhouette
 
-internal protocol WorldSidebarContainerDelegate: AnyObject {
+internal protocol WorldSidebarContainerDelegate: NSViewController {
     
     func worldSidebarContainer(_ container: WorldSidebarContainer,
                                didRequestDeletionFor selection: Document.Selection)
@@ -58,10 +58,10 @@ internal class WorldSidebarContainer: ContainerViewController {
     
     private lazy var outlineViewController = OutlineViewController(delegate: self)
     
-    private let viewModel: WorldViewModel
+    private let viewModel: ViewModel
     private weak var delegate: WorldSidebarContainerDelegate?
     
-    internal init(viewModel: WorldViewModel,
+    internal init(viewModel: ViewModel,
                   delegate: WorldSidebarContainerDelegate) {
         
         self.viewModel = viewModel

@@ -16,9 +16,9 @@ public extension NSView {
     
     func pinEdges(to view: NSView) {
         
-        NSLayoutConstraint.activate([topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-                                     leftAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leftAnchor),
-                                     bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
-                                     rightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.rightAnchor)])
+        NSLayoutConstraint.activate([topAnchor.constraint(equalTo: view.topAnchor),
+                                     leftAnchor.constraint(equalTo: view.leftAnchor),
+                                     bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                                     rightAnchor.constraint(equalTo: view.rightAnchor)])
     }
 }

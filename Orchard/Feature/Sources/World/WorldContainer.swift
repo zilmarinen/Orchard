@@ -46,7 +46,7 @@ public class WorldContainer: NSSplitViewController, @preconcurrency HasToolbar {
         $0.isCollapsed = true
     }
     
-    private let viewModel: WorldViewModel
+    private let viewModel: ViewModel
     private weak var delegate: WorldContainerDelegate?
     
     public init(triangle: Triangle,
@@ -181,7 +181,7 @@ extension WorldContainer {
     }
 }
 
-extension WorldContainer: @preconcurrency WorldSidebarContainerDelegate {
+extension WorldContainer: WorldSidebarContainerDelegate {
     
     func worldSidebarContainer(_: WorldSidebarContainer,
                                didRequestDeletionFor selection: Document.Selection) {
@@ -213,7 +213,7 @@ extension WorldContainer: @preconcurrency WorldSidebarContainerDelegate {
     }
 }
 
-extension WorldContainer: @preconcurrency WorldEditorContainerDelegate {
+extension WorldContainer: WorldEditorContainerDelegate {
     
     internal func worldEditorContainer(_: WorldEditorContainer,
                                        didSelect selection: Document.Selection) {
@@ -234,7 +234,7 @@ extension WorldContainer: @preconcurrency WorldEditorContainerDelegate {
     }
 }
 
-extension WorldContainer: @preconcurrency WorldInspectorContainerDelegate {
+extension WorldContainer: WorldInspectorContainerDelegate {
     
     internal func worldInspectorContainer(_: WorldInspectorContainer,
                                           didRequestDeletionFor selection: Document.Selection) {
