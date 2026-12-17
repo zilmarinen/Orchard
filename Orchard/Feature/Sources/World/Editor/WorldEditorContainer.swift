@@ -19,7 +19,7 @@ internal protocol WorldEditorContainerDelegate: NSViewController {
 
 internal class WorldEditorContainer: ContainerViewController {
     
-    private lazy var sceneController = SceneViewController()
+    private lazy var sceneController = SceneViewController(viewModel.document.undoManager)
     
     private let viewModel: ViewModel
     private weak var delegate: WorldEditorContainerDelegate?
