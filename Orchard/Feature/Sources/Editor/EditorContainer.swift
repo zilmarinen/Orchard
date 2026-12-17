@@ -5,7 +5,6 @@
 //  Created by Zack Brown on 15/12/2026.
 //
 
-import Alluvium
 import AppKit
 import Base
 import Deltille
@@ -194,6 +193,8 @@ private extension EditorContainer {
             
         default: fatalError("Invalid gesture recogniser")
         }
+        
+        editor.becomeDirty()
     }
     
     @objc

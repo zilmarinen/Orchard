@@ -18,6 +18,9 @@ internal class ViewModel {
     private(set) var zoomLevel: ZoomLevel = .x2
     
     internal lazy var scene = EditorScene(zoomLevel.lattice)
+    internal lazy var manager = SceneManager(scene: scene,
+                                             undoManager: document.undoManager,
+                                             delegate: self)
     
     private(set) unowned(unsafe) var document: Document
     
@@ -50,90 +53,25 @@ internal extension ViewModel {
     
     func handle(leftClick hit: Hit) {
         
-//        switch viewModel.tool {
-//
-//        case .foliage:
-//
-//            break
-//
-//        case .surface:
-//
-//            let sample = sceneManager.sample(surface: hit.vertex)?.elevation ?? 0
-//
-//            sceneManager.set(surface: viewModel.biome,
-//                             sample + 1,
-//                             for: hit.vertex)
-//
-//        case .water:
-//
-//            let sample = sceneManager.sample(water: hit.tile)?.elevation ?? 0
-//
-//            sceneManager.set(water: viewModel.fluid,
-//                             sample + 1,
-//                             for: hit.tile)
-//        }
+        manager.surface(elevate: .rainforest,
+                        keys: hit.vertex.vertices + [hit.vertex])
     }
     
     func handle(rightClick hit: Hit) {
         
-//        switch viewModel.tool {
-//
-//        case .foliage:
-//
-//            break
-//
-//        case .surface:
-//
-//            let sample = sceneManager.sample(surface: hit.vertex)?.elevation ?? 0
-//
-//            sceneManager.set(surface: viewModel.biome,
-//                             sample - 1,
-//                             for: hit.vertex)
-//
-//        case .water:
-//
-//            let sample = sceneManager.sample(water: hit.tile)?.elevation ?? 0
-//
-//            sceneManager.set(water: viewModel.fluid,
-//                             sample - 1,
-//                             for: hit.tile)
-//        }
+        manager.surface(lower: [hit.vertex])
     }
 }
 
-//private extension ViewModel {
-//    
-//    func apply(_ command: EditorCommand) {
-//            
-////        command.apply(in: scene)
-////        
-////        view.becomeDirty()
-////        
-////        undoManager?.registerUndo(withTarget: self) { target in
-////            
-////            target.undo(command)
-////        }
-////
-////        document.updateChangeCount(.changeDone)
-////
-////        delegate?.sceneManager(self,
-////                               didApply: command)
-//    }
-//    
-//    func undo(_ command: EditorCommand) {
-//        
-////        command.undo(in: scene)
-////        
-////        view.becomeDirty()
-////        
-////        undoManager?.registerUndo(withTarget: self) { target in
-////            
-////            target.apply(command)
-////        }
-////
-////        document.updateChangeCount(.changeUndone)
-////
-////        delegate?.sceneManager(self,
-////                               didUndo: command)
-//    }
-//}
+extension ViewModel: @MainActor SceneManagerDelegate {
+    
+    internal func sceneManager(didApply manager: SceneManager) {
+        
+        document.updateChangeCount(.changeDone)
+    }
+    
+    internal func sceneManager(didUndo manager: SceneManager) {
+        
+        document.updateChangeCount(.changeUndone)
+    }
+}

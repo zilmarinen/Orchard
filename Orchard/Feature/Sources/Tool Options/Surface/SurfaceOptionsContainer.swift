@@ -5,7 +5,6 @@
 //  Created by Zack Brown on 13/12/2026.
 //
 
-import Alluvium
 import AppKit
 import Base
 import Design
