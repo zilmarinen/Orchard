@@ -9,12 +9,9 @@ import Base
 import Deltille
 import Harvest
 import Silhouette
-import ToolOptions
 
 @MainActor
 internal class ViewModel {
-    
-    internal let toolOptions = ToolOptionsViewModel()
     
     private(set) var contents: [any TreeNode] = []
     
@@ -54,20 +51,6 @@ extension ViewModel {
 
 extension ViewModel {
     
-    // MARK: Biome
-    
-    var biome: Biome {
-        
-        toolOptions.biome
-    }
-    
-    // MARK: Fluid
-    
-    var fluid: Fluid {
-        
-        toolOptions.fluid
-    }
-    
     // MARK: Selection
     
     func update(selection value: Document.Selection) {
@@ -85,18 +68,6 @@ extension ViewModel {
         }
         
         selection = .region(triangle: region.triangle)
-    }
-    
-    // MARK: Tool
-    
-    var tool: Tool {
-        
-        toolOptions.tool
-    }
-    
-    func update(tool value: Tool) {
-        
-        toolOptions.update(tool: value)
     }
     
     // MARK: Region Intermediate
