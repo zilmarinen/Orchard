@@ -21,6 +21,7 @@ public extension NSMenu {
             switch self {
                 
             case .editRegion: "Region"
+                
             case .editZone: "Zone"
                 
             case .tools: "Tools"

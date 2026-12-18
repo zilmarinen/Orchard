@@ -19,7 +19,8 @@ internal protocol WorldEditorContainerDelegate: NSViewController {
 
 internal class WorldEditorContainer: ContainerViewController {
     
-    private lazy var sceneController = SceneViewController(viewModel.document.undoManager)
+    private lazy var sceneController = SceneViewController(self,
+                                                           self)
     
     private let viewModel: ViewModel
     private weak var delegate: WorldEditorContainerDelegate?
@@ -43,21 +44,46 @@ internal class WorldEditorContainer: ContainerViewController {
     
     internal func reload() {
         
-        //editorContainer.reload()
+        // editorContainer.reload()
     }
     
     internal func focus() {
         
-        /*switch viewModel.selection {
-            
-        case .region(let triangle):
-            
-            editorContainer.focus(triangle,
-                                  .region)
-            
-        case .none: break
-            
-        default: fatalError("Invalid selection")
-        }*/
+        /* switch viewModel.selection {
+         
+         case .region(let triangle):
+         
+             editorContainer.focus(triangle,
+                                   .region)
+         
+         case .none: break
+         
+         default: fatalError("Invalid selection")
+         } */
+    }
+}
+
+extension WorldEditorContainer: @MainActor SceneViewControllerDataSource {
+    
+    func undoManager(for controller: SceneViewController) -> UndoManager? {
+        
+        viewModel.document.undoManager
+    }
+}
+
+extension WorldEditorContainer: @MainActor SceneViewControllerDelegate {
+    
+    internal func sceneViewController(didApplyCommand controller: SceneViewController) {
+        
+        print("DidApply")
+        
+        viewModel.document.updateChangeCount(.changeDone)
+    }
+    
+    internal func sceneViewController(didUndoCommand controller: SceneViewController) {
+        
+        print("DidUndo")
+        
+        viewModel.document.updateChangeCount(.changeUndone)
     }
 }
